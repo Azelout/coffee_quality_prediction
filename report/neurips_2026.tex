@@ -1,49 +1,7 @@
 \documentclass{article}
 
-% if you need to pass options to natbib, use, e.g.:
-%     \PassOptionsToPackage{numbers, compress}{natbib}
-% before loading neurips_2026
-
-% The authors should use one of these tracks.
-% Before accepting by the NeurIPS conference, select one of the options below.
-% 0. "default" for submission
-\usepackage[preprint]{neurips_2026} % "preprint": shows the authors, no line numbers, footnote "Preprint." (no fake NeurIPS track)
-% the "default" option is equal to the "main" option, which is used for the Main Track with double-blind reviewing.
-% 1. "main" option is used for the Main Track
-%  \usepackage[main]{neurips_2026}
-% 2. "position" option is used for the Position Paper Track
-%  \usepackage[position]{neurips_2026}
-% 3. "eandd" option is used for the Evaluations & Datasets Track
- % \usepackage[eandd]{neurips_2026}
-% 4. "creativeai" option is used for the Creative AI Track
-%  \usepackage[creativeai]{neurips_2026}
-% 5. "sglblindworkshop" option is used for the Workshop with single-blind reviewing
- % \usepackage[sglblindworkshop]{neurips_2026}
-% 6. "dblblindworkshop" option is used for the Workshop with double-blind reviewing
-%  \usepackage[dblblindworkshop]{neurips_2026}
-
-% After being accepted, the authors should add "final" behind the track to compile a camera-ready version.
-% 1. Main Track
- % \usepackage[main, final]{neurips_2026}
-% 2. Position Paper Track
-%  \usepackage[position, final]{neurips_2026}
-% 3. Evaluations & Datasets Track
- % \usepackage[eandd, final]{neurips_2026}
-% 4. Creative AI Track
-%  \usepackage[creativeai, final]{neurips_2026}
-% 5. Workshop with single-blind reviewing
-%  \usepackage[sglblindworkshop, final]{neurips_2026}
-% 6. Workshop with double-blind reviewing
-%  \usepackage[dblblindworkshop, final]{neurips_2026}
-% Note. For the workshop paper template, both \title{} and \workshoptitle{} are required, with the former indicating the paper title shown in the title and the latter indicating the workshop title displayed in the footnote.
-% For workshops (5., 6.), the authors should add the name of the workshop, "\workshoptitle" command is used to set the workshop title.
-% \workshoptitle{WORKSHOP TITLE}
-
-% "preprint" option is used for arXiv or other preprint submissions
- % \usepackage[preprint]{neurips_2026}
-
-% to avoid loading the natbib package, add option nonatbib:
-%    \usepackage[nonatbib]{neurips_2026}
+% "preprint": shows the authors, no line numbers, footnote "Preprint." (no fake NeurIPS track)
+\usepackage[preprint]{neurips_2026}
 
 \usepackage[utf8]{inputenc} % allow utf-8 input
 \usepackage[T1]{fontenc}    % use 8-bit T1 fonts
@@ -56,47 +14,12 @@
 \usepackage{xcolor}         % colors
 \usepackage{graphicx}       % figures
 
-% Note. For the workshop paper template, both \title{} and \workshoptitle{} are required, with the former indicating the paper title shown in the title and the latter indicating the workshop title displayed in the footnote. 
-\title{Machine Learning Project: Classification of Coffee and prediction of the lot quality.}
-
-
-% The \author macro works with any number of authors. There are two commands
-% used to separate the names and addresses of multiple authors: \And and \AND.
-%
-% Using \And between authors leaves it to LaTeX to determine where to break the
-% lines. Using \AND forces a line break at that point. So, if LaTeX puts 3 of 4
-% authors names on the first line, and the last on the second line, try using
-% \AND instead of \And before the third author name.
-
+\title{Predicting the Quality Class of Specialty Coffee Lots from Production Data}
 
 \author{%
-  Arthur BELLOC
-\\
-  Azel OUABDESSLAM\\
-  Thomas PAUTRAS\\
-  Vladimir VARENNE-WELNOVSKI\\
-  \texttt{arthur.belloc@edu.devinci.fr} \\
-  % examples of more authors
-  % \And
-  % Coauthor \\
-  % Affiliation \\
-  % Address \\
-  % \texttt{email} \\
-  % \AND
-  % Coauthor \\
-  % Affiliation \\
-  % Address \\
-  % \texttt{email} \\
-  % \And
-  % Coauthor \\
-  % Affiliation \\
-  % Address \\
-  % \texttt{email} \\
-  % \And
-  % Coauthor \\
-  % Affiliation \\
-  % Address \\
-  % \texttt{email} \\
+  Arthur Belloc \quad Azel Ouabdesselam \quad Thomas Pautras \quad Vladimir Varenne-Welnovski \\
+  ESILV, De Vinci Group --- Machine Learning project (A4, 2026--2027) \\
+  \texttt{arthur.belloc@edu.devinci.fr}
 }
 
 
@@ -107,137 +30,111 @@
 
 
 \begin{abstract}
-  The outcome of our project is to classify coffee lots in different \texttt{quality\_class}. We also aim to add another dataset to yield more interessting contextual links to deeply understand what features makes a coffee well rated and to predict more efficiently its quality. Some contextual features like more information about the countries, way of harvesting coffee,... will help us make sure our predictions are accurate. All those result could be used in order to create a tool for the coffee roasters and coffee shops to predict an average quality of the lots they plan to buy.
+  Coffee buyers choose green coffee lots before tasting them, and the official quality grade is only known after a cupping session by certified graders. We ask whether the quality class of a lot (\texttt{Commercial} $<80$, \texttt{Specialty} 80--84, \texttt{Exemplary} $\geq 85$ points) can be predicted from its production and origin data only. We use 1337 lots graded by the Coffee Quality Institute (CQI) between 2010 and 2018. The classes are imbalanced (78\,\% \texttt{Specialty}), so we use the macro F1-score, and a protocol without data leakage: every fitted step inside the pipeline, model comparison with nested 5-fold cross-validation on the training set, and a test set used once. A random forest with class weights reaches a macro F1 of $0.54 \pm 0.05$ in cross-validation, against $0.46 \pm 0.03$ for a logistic regression baseline (corrected resampled t-test, $p \approx 3\cdot 10^{-5}$), and 0.63 (95\,\% CI [0.55, 0.71]) on the test set. The error analysis shows the limits of the task: errors are concentrated near the 80 and 85 point boundaries, the model mostly learns the average quality of a country, a missing value is used as a proxy for the grading year, and the predicted probabilities are not calibrated. We then look at the model from the point of view of a company: used to rank the samples offered to a roaster, it finds about 60\,\% of the \texttt{Exemplary} lots in the first 20\,\% of the list, three times more than a random choice. We built a small demo application that scores one lot or ranks a list of lots, with warnings for the cases where the model is not reliable, such as lots from rare origins.
 \end{abstract}
 
 
+\section{Introduction}
+\label{sec:intro}
 
-\section{The Dataset}
+Roasters and coffee shops buy green coffee lots before tasting them. The official quality is known only after a cupping session, where certified graders score the coffee out of 100 points; this takes time and money, and a buyer cannot taste every lot on offer. A model that estimates the quality class of a lot from data that is available before tasting (origin, altitude, variety, processing, defects) could help buyers to decide which lots to taste first.
+
+Our main question is: \emph{can the production data of a coffee lot predict its quality class, and which features make a coffee well rated?} Even if coffee is not directly linked to our Data \& AI major, the method is the one used in companies: turn a business question into a measurable machine learning problem, check that the model really beats a simple reference, and understand its errors before anyone uses it.
+
+Our contributions are:
+\begin{itemize}
+  \item a leakage-free pipeline and a baseline on the CQI dataset (Section~\ref{sec:problem});
+  \item a comparison of 17 models, tuned with nested cross-validation, with a corrected significance test (Section~\ref{sec:experiments});
+  \item an error analysis that explains where and why the final model fails (Section~\ref{sec:analysis});
+  \item a business view: how a roaster or a coffee shop could use the model to choose which lots to taste, including lots from less known origins, and a demo application (Section~\ref{sec:business}).
+\end{itemize}
+
+All the code is in three notebooks: \texttt{Classification.ipynb} (cleaning, preprocessing, baselines), \texttt{Experiments.ipynb} (models) and \texttt{Final\_Analysis.ipynb} (error analysis and business view), and in the demo application \texttt{app/app.py}. Every number in this report comes from this code. All figures use the \texttt{science} style of the SciencePlots package.
 
 
-\href{https://www.kaggle.com/datasets/abdurrahmanhakanacar/specialty-coffee-quality-and-sensory-profiles-cqi}{Specialty Coffee Quality (CQI) Dataset}
+\section{Dataset}
+\label{sec:dataset}
 
+We use the \href{https://www.kaggle.com/datasets/abdurrahmanhakanacar/specialty-coffee-quality-and-sensory-profiles-cqi}{Specialty Coffee Quality (CQI) dataset} from Kaggle. It contains 1337 coffee lots certified by the CQI and graded between 2010 and 2018, in two files joined on \texttt{lot\_id}:
+\begin{itemize}
+  \item \textbf{production lots}: country, region, farm, producer, variety, processing method, harvest and grading years, altitude, moisture, number of category one and category two defects, colour of the green beans;
+  \item \textbf{sensory evaluations}: the 10 scores given by the graders (aroma, flavor, aftertaste, acidity, body, balance, uniformity, clean cup, sweetness, cupper points), their sum \texttt{total\_cup\_points}, and the \texttt{quality\_class}.
+\end{itemize}
 
-\subsection{Choose a Project Topic}
+The quality class follows the scale of the Specialty Coffee Association: \texttt{Commercial / Sub-Grade} ($<80$ points), \texttt{Specialty} (80--84), \texttt{Exemplary} (85--89) and \texttt{Presidential} ($\geq 90$). The two middle classes each cover only 5 points of the 100-point scale, so neighbouring classes are very close: a lot at 79.9 and a lot at 80.1 points get different labels.
 
+\textbf{Why this dataset.} It has a real target defined by experts, a mix of numeric and categorical features, and the data quality problems of real data (missing values, typing errors, free text), which is what we want to practise. It is also small (about 1300 lots), so we can run nested cross-validation and repeated tests on a laptop.
 
-We chose the coffee classification topic, as we firstly found it very interesting. We were curious which metrics actually make good coffee bean, and we saw a good potential to develop a strong classification and rating model on this topic.
+\textbf{Limitations.} The dataset is small and imbalanced (106 \texttt{Exemplary} lots after merging, see Section~\ref{sec:problem}). It only contains lots that producers chose to submit to the CQI, a few years ago, so it is not a random sample of the coffee on the market. Some values are wrong: altitudes up to 3850\,m (probably in feet: three lots are at exactly 3280, which is 1000\,m), moisture of 2\,\% or 28\,\%, or lots labelled \texttt{United States} with a Colombian or Indian region.
 
-Moreover, working on this topic will make us discover the answer to what makes a coffee bean great in the first place. But we also aim, As stated in the \hyperref[sec:abstract]{abstract}, to contextualise those results with geopolitical and environemental data from other datasets in order to deeply link those result to the reality of our world.
-
-Finally, even if the Coffee itself is not that related to the Data\&IA major, the way we plan to use the classification data yielded is strongly linked to how we use model performance outcomes in companies in order to build tools or to modify processes in order to achieve more productivity.
-
-
-
-\subsection{Identify and Collect the Dataset}
-
-The dataset is from Kaggle, and it contains 1,337 CQI-certified lots (2010–2018) with SCA sensory scores and terroir data.  
-
-This dataset classify coffee lots in several ratings class, using the ratings of the Specialty Coffee Association (SCA) and the Coffee Quality Institute (CQI). The ratings are on 100 and are embedded in 4 classes:  
-
--  \texttt{Presidential(90+)}  
-
--  \texttt{Exemplary(85-89)}  
-
--  \texttt{Speciality(80-84)}  
-
--  \texttt{Commercial/Sub-Grade(<80)}  
-
-We can see that 4 over 5 classes are in the 80 to 90 range. To have significant results, our model need to be very good, as the boundaries between the 3 top classes are extremely close.
-
-Thankfully, it has a 10/10 usability score on kaggle, which ensure us to have exploitable results, and a strong features base to go further in the classification model we aim to build.  
 
 \section{Machine Learning Problem and Baseline}
+\label{sec:problem}
 
-\subsection{Define the Machine Learning Problem}
+\subsection{Problem definition}
+\label{sec:definition}
 
-\textbf{Main question.} Can we predict the quality class of a coffee lot from its production and origin data only, before the coffee is tasted?
+\textbf{Task and target.} It is a supervised multi-class classification problem. The target is \texttt{quality\_class}. \texttt{Presidential} contains only one lot, so a model cannot learn it: we merge it with \texttt{Exemplary}. We now have 3 classes: \texttt{Specialty (80-84)} with 1046 lots (78\,\%), \texttt{Commercial / Sub-Grade (<80)} with 185 lots (14\,\%) and \texttt{Exemplary (85+)} with 106 lots (8\,\%). The classes are very imbalanced: a model that always answers \texttt{Specialty} already gets 78\,\% accuracy.
 
-\textbf{Task and target.} It is a supervised multi-class classification problem. The target is \texttt{quality\_class}. \texttt{Presidential (90+)} contains only one lot, so a model cannot learn it: we merge it with \texttt{Exemplary}. We now have 3 classes: \texttt{Specialty (80-84)} with 1046 lots (78\,\%), \texttt{Commercial / Sub-Grade (<80)} with 185 lots (14\,\%) and \texttt{Exemplary (85+)} with 106 lots (8\,\%). The classes are very imbalanced: a model that always answers \texttt{Specialty} already gets 78\,\% accuracy.
+\textbf{Input features.} The target is computed from \texttt{total\_cup\_points}, which is the sum of the 10 sensory scores (we checked it: the difference is at most 0.03 points for 1333 of the 1337 lots). So we always remove \texttt{total\_cup\_points}, because it gives the answer directly (data leakage). We also do not use the sensory scores: with them, the model only has to add the scores, and they are not available to a buyer who has not tasted the coffee yet. We use the production data of each lot (Table~\ref{tab:features}). We remove \texttt{lot\_id} (an identifier), \texttt{farm\_name} and \texttt{producer} (too many different values for about 1300 lots).
 
-\textbf{Input features.} The target is computed from \texttt{total\_cup\_points}, which is the sum of the 10 sensory scores (we checked it: the difference is at most 0.03 points for 1333 of the 1337 lots). So we always remove \texttt{total\_cup\_points}, because it gives the answer directly (data leakage). We also do not use the sensory scores (\texttt{aroma}, \texttt{flavor}, \texttt{acidity}...): with them, the model only has to add the scores, so the problem becomes too easy and useless for a buyer who has not tasted the coffee yet. We use the production data of each lot: 6 numeric features (\texttt{harvest\_year}, \texttt{grading\_year}, \texttt{altitude\_mean\_meters}, \texttt{moisture\_percentage} and the two defect counts) and 5 categorical features (\texttt{country\_of\_origin}, \texttt{region}, \texttt{variety}, \texttt{processing\_method}, \texttt{color}). We remove \texttt{lot\_id} (an identifier), \texttt{farm\_name} and \texttt{producer} (too many different values for about 1300 lots).
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Input features used by the models.}
+  \label{tab:features}
+  \begin{tabular}{ll}
+    \toprule
+    Type & Features \\
+    \midrule
+    Numeric (6) & \texttt{harvest\_year}, \texttt{grading\_year}, \texttt{altitude\_mean\_meters}, \\
+                & \texttt{moisture\_percentage}, \texttt{category\_one\_defects}, \texttt{category\_two\_defects} \\
+    Categorical (5) & \texttt{country\_of\_origin}, \texttt{region}, \texttt{variety}, \texttt{processing\_method}, \texttt{color} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
-\textbf{Data cleaning.} Altitudes above 2800\,m (12 lots, some probably in feet) and moisture values outside 5--15\,\% (31 lots, like 2\,\% or 28\,\%) are typing errors: they become missing values. \texttt{harvest\_year} is free text (\texttt{"Sept 2009 - April 2010"}, \texttt{"TEST"}...), so we keep the first year with 4 digits. Many columns have missing values (269 for the altitude, 270 for \texttt{color}...). We do not delete these lots: in the training set, \texttt{Exemplary} lots have more missing values (\texttt{color} is missing for 40\,\% of them, against 19\,\% for \texttt{Specialty}), so a missing value is itself a useful signal.
+\textbf{Data cleaning.} Altitudes above 2800\,m (12 lots, probably in feet) and moisture values outside 5--15\,\% (31 lots) are typing errors: they become missing values. \texttt{harvest\_year} is free text (\texttt{"Sept 2009 - April 2010"}, \texttt{"TEST"}\ldots), so we keep the first year with 4 digits. Many columns have missing values (269 for the altitude, 270 for \texttt{color}\ldots). We do not delete these lots: in the training set, \texttt{Exemplary} lots have more missing values (\texttt{color} is missing for 40\,\% of them, against 19\,\% for \texttt{Specialty}), so a missing value is itself a signal. Section~\ref{sec:analysis} shows that this signal is mostly an artefact.
 
 \textbf{First observations (training set only).} Altitude is the clearest signal: the median altitude is about 1250\,m for \texttt{Commercial}, 1350\,m for \texttt{Specialty} and 1630\,m for \texttt{Exemplary}. \texttt{Commercial} lots have more defects, and the country is very informative (54\,\% of the lots from Ethiopia are \texttt{Exemplary}, 30\,\% of the lots from Mexico are \texttt{Commercial}). Moisture and the years look almost the same for all classes.
 
-\textbf{Output and evaluation.} For each lot, the model gives one of the 3 classes. Because of the imbalance, accuracy is misleading: our main metric is the \textbf{macro F1-score}, which gives the same weight to each class. We also report the balanced accuracy and the precision and recall of each class, because a buyer mainly wants to find the \texttt{Exemplary} lots and to avoid the \texttt{Commercial} ones.
+\textbf{Output and evaluation.} For each lot, the model gives the predicted class and one probability per class. Because of the imbalance, accuracy is misleading: our main metric is the \textbf{macro F1-score}, the mean of the F1-scores of the 3 classes, so each class has the same weight. Our secondary metric is the \textbf{recall of \texttt{Commercial}}: for a buyer, the costliest error is to buy a sub-grade lot that the model predicted as \texttt{Specialty}. A model that improves the macro F1 but lowers this recall must be discussed as a trade-off, not accepted automatically. We also report the balanced accuracy, the precision and recall of each class, and the confusion matrix. \textbf{Measurable goal:} a macro F1 of at least 0.55 in cross-validation on the training set.
 
-\subsection{Define Your Baseline}
+\subsection{Baseline}
+\label{sec:baseline}
 
 We use two simple baselines. The \textbf{dummy classifier} (\texttt{most\_frequent}) always predicts \texttt{Specialty}: it learns nothing and gives the minimum score to beat. The \textbf{logistic regression} with \texttt{class\_weight="balanced"} is a simple, fast and interpretable linear model; the class weights give more importance to the rare classes, so the model does not ignore them. It is the real reference for the next models.
 
-\textbf{Preprocessing.} Both models use the same scikit-learn pipeline. For numeric columns, missing values are replaced by the median, we add a column that says if the value was missing, then we scale the values. For text columns, missing values become an \texttt{"Unknown"} category, then we use one-hot encoding (categories with fewer than 10 lots are grouped, which is useful for \texttt{region} and its 356 values). This gives 72 features.
+\textbf{Preprocessing.} All models use the same scikit-learn pipeline~\citep{pedregosa2011}. For numeric columns, missing values are replaced by the median, we add a column that says if the value was missing, then we scale the values. For text columns, missing values become an \texttt{"Unknown"} category, then we use one-hot encoding (categories with fewer than 10 lots are grouped, which is useful for \texttt{region} and its 356 values). This gives 72 features.
 
-\textbf{Data split.} We keep 20\,\% of the lots as a test set (268 lots), used only once at the end. On the other 80\,\% (1069 lots), we compare models with a 5-fold cross-validation: the dataset is too small for a separate validation set (only 21 \texttt{Exemplary} lots in the test set). All splits are stratified, and the whole pipeline is fitted again on each fold, so there is no data leakage.
+\textbf{Data split.} We keep 20\,\% of the lots as a test set (268 lots), used only once at the end. On the other 80\,\% (1069 lots), we compare models with a 5-fold cross-validation: the dataset is too small for a separate validation set (only 21 \texttt{Exemplary} lots in the test set). All splits are stratified with a fixed seed, and the whole pipeline is fitted again on each fold, so there is no data leakage.
 
 \begin{table}[h]
   \centering
   \small
   \caption{Baseline results (CV: mean $\pm$ standard deviation over 5 folds of the training set).}
   \label{tab:baseline}
-  \begin{tabular}{lccc}
+  \begin{tabular}{lcccc}
     \toprule
-    Model & F1 macro (CV) & F1 macro (test) & Balanced acc. (CV) \\
+    Model & F1 macro (CV) & Balanced acc. (CV) & \texttt{Commercial} recall (CV) & F1 macro (test) \\
     \midrule
-    Dummy (most frequent) & 0.29 & 0.29 & 0.33 \\
-    Logistic regression (balanced) & 0.46 $\pm$ 0.03 & 0.52 & 0.60 $\pm$ 0.05 \\
+    Dummy (most frequent) & 0.29 & 0.33 & 0.00 & 0.29 \\
+    Logistic regression (balanced) & 0.46 $\pm$ 0.03 & 0.60 $\pm$ 0.05 & 0.64 $\pm$ 0.05 & 0.52 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\textbf{Initial results.} The dummy model gets 78\,\% accuracy but never finds a \texttt{Commercial} or \texttt{Exemplary} lot (Table~\ref{tab:baseline}). The logistic regression finds most of the rare lots (recall of 0.78 for \texttt{Commercial} and 0.67 for \texttt{Exemplary}), but it often puts \texttt{Specialty} lots in the other classes (92 of the 210 \texttt{Specialty} test lots), so its accuracy is only 60\,\%. The test score (0.52) is a bit higher than the CV score (0.46); the test set is small, so this is probably noise. From now on, a new model must beat a macro F1 of about 0.46 in cross-validation.
+\textbf{Initial results.} The dummy model gets 78\,\% accuracy but never finds a \texttt{Commercial} or \texttt{Exemplary} lot (Table~\ref{tab:baseline}). The logistic regression finds most of the rare lots, but it often puts \texttt{Specialty} lots in the other classes (half of them in cross-validation), so its accuracy is only 54\,\%. From now on, a new model must beat a macro F1 of about 0.46 in cross-validation.
 
-\section{Write the Project Specification}
-
-\begin{enumerate}
-  \item \textbf{Project Title:} Classification of Coffee and prediction of the lot quality.
-  \item \textbf{Team Members:} Arthur BELLOC, Azel OUABDESSLAM, Thomas PAUTRAS, Vladimir VARENNE-WELNOVSKI.
-  \item \textbf{Context and Motivation:} roasters and coffee shops buy green coffee lots before tasting them. The official quality is known only after a cupping session by certified graders, which takes time and money. A model that estimates the quality class from the production data could help buyers to choose which lots to taste first.
-  \item \textbf{Problem Statement:} can we predict the quality class of a lot from its origin and production data only, and which features make a coffee well rated?
-  \item \textbf{Project Objectives:} beat the logistic regression baseline (macro F1 of 0.46 in CV) while keeping a good recall on the two rare classes; identify and explain the most important features; add a second dataset and measure if it improves the predictions.
-  \item \textbf{Dataset Description:} Specialty Coffee Quality (CQI) dataset from Kaggle (Section~1): 1337 lots graded between 2010 and 2018, two files merged on \texttt{lot\_id}, 11 production features, target \texttt{quality\_class} (3 classes). Limitations: small and imbalanced (106 \texttt{Exemplary} lots), many missing or wrong values (some lots are labelled \texttt{United States} with a Colombian or Indian region), and only lots submitted to the CQI, a few years ago. The second dataset is not chosen yet: we plan to join country-level contextual data (climate, environment, economy, agriculture) on \texttt{country\_of\_origin}, and on the harvest year when possible.
-  \item \textbf{Machine Learning Task:} supervised multi-class classification (3 classes).
-  \item \textbf{Baseline Strategy:} dummy classifier and logistic regression with balanced class weights (Section~2.2).
-  \item \textbf{Evaluation Strategy:} stratified 80/20 train/test split, 5-fold stratified CV on the training set to compare and tune the models, test set used once for the final model. Main metric: macro F1-score; also balanced accuracy, precision and recall per class, confusion matrix.
-  \item \textbf{Initial Work Plan:} see Table~\ref{tab:plan}.
-\end{enumerate}
-
-\begin{table}[h]
-  \centering
-  \small
-  \caption{Initial work plan.}
-  \label{tab:plan}
-  \begin{tabular}{lll}
-    \toprule
-    Week & Main tasks & Members \\
-    \midrule
-    1 & Topic, dataset, problem definition, first exploration, specification & Everyone \\
-    \midrule
-    2 & Cleaning and preprocessing pipeline & Azel \\
-      & Feature and target analysis & Vladimir \\
-      & Train / test split and baseline models & Thomas \\
-      & Search for the contextual dataset & Arthur \\
-    \midrule
-    3 & Tree-based models (random forest, gradient boosting) & Thomas \\
-      & Other models (SVM, k-nearest neighbors), feature selection & Vladimir \\
-      & Merge of the contextual dataset, new features & Azel, Arthur \\
-      & Hyperparameter tuning and comparison with the baseline & Everyone \\
-    \midrule
-    4 & Error analysis and feature importance & Vladimir, Thomas \\
-      & Final report and presentation & Arthur, Azel \\
-      & Final evaluation on the test set, oral presentation & Everyone \\
-    \bottomrule
-  \end{tabular}
-\end{table}
 
 \section{Model Development and Experiments}
+\label{sec:experiments}
 
-All the experiments are in \texttt{notebooks/Experiments.ipynb}. They use the training set only (1069 lots) and the same 5 folds as the baselines. Every fitted step (imputation, scaling, encoding, SMOTE, feature selection) is inside the pipeline, so it is fitted again on each fold.
+All the experiments use the training set only (1069 lots) and the same 5 folds as the baselines. Every fitted step (imputation, scaling, encoding, SMOTE, feature selection) is inside the pipeline, so it is fitted again on each fold.
 
-\textbf{Protocol.} When a model is tuned with a grid search, the best cross-validation score of the grid search is optimistic: the same folds choose and score the hyperparameters. We use a \textbf{nested cross-validation}: the grid search (5-fold, macro F1) runs inside each of the 5 outer folds, and the outer validation fold is only used to score. All scores in Table~\ref{tab:models} are outer-fold scores, so all models are compared on the same folds. We also report the \texttt{Commercial} recall, chosen as secondary metric in Section~2.1.
+\textbf{Protocol.} When a model is tuned with a grid search, the best cross-validation score of the grid search is optimistic: the same folds choose and score the hyperparameters. We use a \textbf{nested cross-validation}: the grid search (5-fold, macro F1) runs inside each of the 5 outer folds, and the outer validation fold is only used to score. All scores in Table~\ref{tab:models} are outer-fold scores, so all models are compared on the same folds.
 
-\textbf{Models.} (1) Grid search on the baseline logistic regression (\texttt{C}, L1 or L2 penalty). (2) Tree-based models: decision tree, random forest, histogram gradient boosting. (3) SVM (linear or RBF kernel) and $k$-nearest neighbours. (4) For the imbalance, SMOTE inside an \texttt{imblearn} pipeline, compared with class weights. (5) Feature selection, following the three families of \citet{cheng2024}: filter (\texttt{SelectKBest} with the ANOVA F-score), wrapper (recursive feature elimination) and embedded (L1 logistic regression). (6) Ensembles: bagging of trees, hard and soft voting (logistic regression + random forest + gradient boosting), and stacking with a logistic regression on top. Voting and stacking use default hyperparameters, so their scores are not biased by the earlier grid searches.
+\textbf{Models.} (1) Grid search on the baseline logistic regression (\texttt{C}, L1 or L2 penalty). (2) Tree-based models: decision tree, random forest~\citep{breiman2001}, histogram gradient boosting. (3) SVM (linear or RBF kernel) and $k$-nearest neighbours. (4) For the imbalance, SMOTE~\citep{chawla2002} inside an \texttt{imblearn} pipeline~\citep{lemaitre2017}, compared with class weights. (5) Feature selection, following the three families of \citet{cheng2024}: filter (\texttt{SelectKBest} with the ANOVA F-score), wrapper (recursive feature elimination) and embedded (L1 logistic regression). (6) Ensembles: bagging of trees, hard and soft voting (logistic regression + random forest + gradient boosting), and stacking with a logistic regression on top. Voting and stacking use default hyperparameters, so their scores are not biased by the earlier grid searches.
 
 \begin{table}[h]
   \centering
@@ -274,38 +171,175 @@ All the experiments are in \texttt{notebooks/Experiments.ipynb}. They use the tr
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.75\linewidth]{figures/model_comparison.pdf}
+  \includegraphics[width=0.8\linewidth]{figures/model_comparison.pdf}
   \caption{Macro F1 of all models (nested 5-fold CV on the training set). Blue: more than 0.03 above the baseline.}
   \label{fig:comparison}
 \end{figure}
 
-\textbf{Where the gain comes from.} The out-of-fold predictions (Figure~\ref{fig:oof}) show that the random forest does not find more rare lots than the baseline. The F1 of \texttt{Specialty} goes from 0.64 to 0.82: the baseline sends half of the \texttt{Specialty} lots to the other classes, the forest keeps 79\,\% of them. For \texttt{Commercial}, precision goes up (0.28 to 0.40) but recall goes down (0.64 to 0.51): the baseline flags 331 lots to find 94 sub-grade ones, the forest flags 192 to find 76. For \texttt{Exemplary}, the F1 does not change (0.34 to 0.35). The forest almost never confuses the two extreme classes (3 lots, against 17 for the baseline). In Section~2.1 we said that a lower \texttt{Commercial} recall must be discussed: here it is the price of far fewer false alarms. A buyer who wants to catch every sub-grade lot would still prefer the baseline.
+\textbf{Is the gain significant?} The 5 fold scores are not independent (the training folds overlap), so a classic paired t-test underestimates the variance. We use the corrected resampled t-test of \citet{nadeau2003}, on a 5-fold CV repeated 10 times ($J=50$ paired differences, variance multiplied by $1/J + n_{val}/n_{train}$ with $n_{val}/n_{train}=1/4$). The random forest is better by 0.093 macro F1 (corrected 95\,\% confidence interval [0.053, 0.134], $p \approx 3\cdot 10^{-5}$). The test assumes that the differences are roughly normal; Shapiro--Wilk does not reject it ($p=0.39$), and the fallback Wilcoxon test on the 10 repetition means agrees ($p=0.002$). The naive t-test gives $p \approx 10^{-22}$, which shows how much it overstates the evidence.
+
+\textbf{Final model.} We choose the random forest with class weights: it is tied with the best models, it is a single model, and it does not use synthetic data. Its grid search, refit on the whole training set, chooses \texttt{max\_depth=10} and \texttt{min\_samples\_leaf=1}.
+
+\textbf{Where the gain comes from.} The out-of-fold predictions of the final model (Figure~\ref{fig:oof}) show that the gain does not come from finding more rare lots. Both models find the same 94 of the 148 \texttt{Commercial} training lots (recall 0.64), but the forest flags 258 lots to find them, against 331 for the baseline (precision 0.36 against 0.28). The F1 of \texttt{Specialty} goes from 0.64 to 0.78: the baseline sends half of the \texttt{Specialty} lots to the other classes, the forest keeps 71\,\% of them. For \texttt{Exemplary}, the F1 goes from 0.34 to 0.38: the forest finds fewer of these lots (recall 0.47 against 0.66), but its alerts are more often right (precision 0.32 against 0.23). The forest also confuses the two extreme classes less often (7 lots, against 17 for the baseline).
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=\linewidth]{figures/oof_confusion.pdf}
-  \caption{Out-of-fold confusion matrices on the training set (5-fold CV).}
+  \includegraphics[width=\linewidth]{figures/oof_confusion_final.pdf}
+  \caption{Out-of-fold confusion matrices of the baseline and of the final random forest (training set, 5-fold CV).}
   \label{fig:oof}
 \end{figure}
 
-\textbf{Is the gain significant?} The 5 fold scores are not independent (the training folds overlap), so a classic paired t-test underestimates the variance. We use the corrected resampled t-test of \citet{nadeau2003}, on a 5-fold CV repeated 10 times ($J=50$ paired differences, variance multiplied by $1/J + n_{val}/n_{train}$ with $n_{val}/n_{train}=1/4$). The random forest is better by 0.093 macro F1 (corrected 95\,\% confidence interval [0.053, 0.134], $p \approx 3\cdot 10^{-5}$). The test assumes that the differences are roughly normal; Shapiro--Wilk does not reject it ($p=0.39$), and the fallback Wilcoxon test on the 10 repetition means agrees ($p=0.002$). The naive t-test gives $p \approx 10^{-22}$, which shows how much it overstates the evidence.
-
-\textbf{Final model and test set.} We choose the random forest with class weights: it is tied with the best models, it is a single model, and it does not use synthetic data. Its grid search, refit on the whole training set, chooses \texttt{max\_depth=10} and \texttt{min\_samples\_leaf=1}. On the test set, used once, it gets a macro F1 of \textbf{0.63} (95\,\% bootstrap interval [0.55, 0.71]), against 0.52 ([0.45, 0.58]) for the baseline. Both models score higher on the test set than in CV; with only 21 \texttt{Exemplary} and 37 \texttt{Commercial} test lots, a few lots change the score a lot, so the CV value ($\approx 0.54$) remains our best estimate. Our goal from Section~2.1 (CV macro F1 $\geq 0.55$) is close but not reached. The trade-off seen in CV is still there on the test set: \texttt{Commercial} recall 0.68 against 0.78, but precision 0.44 against 0.33.
-
-\textbf{Which features matter?} We measure the permutation importance of each original feature (drop of macro F1 when the feature is shuffled) on the validation folds (Figure~\ref{fig:importance}). Country (0.031) and altitude (0.021) are the main signals, as in the exploration. Category-two defects have a small but stable effect (positive in all 5 folds). \texttt{color} is third on average but uncertain; it is missing much more often for \texttt{Exemplary} lots, so part of its importance may come from how the CQI data was collected, not from the coffee. The years, moisture and region have no measurable effect.
+\textbf{Test set.} On the test set, used once, the forest gets a macro F1 of \textbf{0.63} (95\,\% bootstrap interval [0.55, 0.71]), against 0.52 ([0.45, 0.58]) for the baseline (Figure~\ref{fig:test}). Both models score higher on the test set than in CV; with only 21 \texttt{Exemplary} and 37 \texttt{Commercial} test lots, a few lots change the score a lot, so the CV value ($\approx 0.54$) remains our best estimate. Our goal (CV macro F1 $\geq 0.55$) is close but not reached. On the test set the forest finds 25 of the 37 \texttt{Commercial} lots against 29 for the baseline, with a better precision (0.44 against 0.33); a difference of 4 lots is within the noise of such a small set.
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.75\linewidth]{figures/permutation_importance.pdf}
+  \includegraphics[width=\linewidth]{figures/test_confusion.pdf}
+  \caption{Confusion matrices on the test set (used once, for the final model).}
+  \label{fig:test}
+\end{figure}
+
+\textbf{Which features matter?} We measure the permutation importance of each original feature (drop of macro F1 when the feature is shuffled) on the validation folds (Figure~\ref{fig:importance}). Country (0.031) and altitude (0.021) are the main signals, as in the exploration. Category-two defects have a small but stable effect (positive in all 5 folds). \texttt{color} is third on average but uncertain. The years, moisture and region have no measurable effect.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/permutation_importance.pdf}
   \caption{Permutation importance of the final random forest (mean $\pm$ std over the 5 validation folds).}
   \label{fig:importance}
 \end{figure}
 
-\textbf{Limits.} The model mainly uses country and altitude: two lots with the same origin but a different work at the farm get almost the same prediction, because the data does not describe this work. Next steps: add the contextual country dataset, tune the decision threshold if a buyer needs a higher \texttt{Commercial} recall, and check the calibration of the predicted probabilities.
+
+\section{Error Analysis}
+\label{sec:analysis}
+
+This section uses the out-of-fold predictions of the final forest and of the baseline on the training set (\texttt{Final\_Analysis.ipynb}). The test set is not used again. \texttt{total\_cup\_points} is used only after prediction, to understand the errors. The forest's hyperparameters were chosen on the same training set, so its out-of-fold scores are slightly optimistic.
+
+\textbf{Errors near the class boundaries.} The classes are cuts of a continuous score, and this score is itself an average of a few human tasters. Figure~\ref{fig:boundary} gives the error rate as a function of the distance between the cup score of a lot and the nearest boundary (80 or 85 points). The forest misclassifies 49\,\% of the lots that are less than 0.5 point from a boundary, against 24\,\% of the lots that are 2--3 points away. Part of the error is therefore a property of the target, not of the model: the production data cannot tell a 79.8 lot from an 80.2 lot, and the tasters themselves may not agree at this level. The baseline has a high error rate at all distances (42\,\% even at 2--3 points): its errors come from the model.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/boundary_errors.pdf}
+  \caption{Out-of-fold error rate by distance of the cup score to the nearest class boundary (training set).}
+  \label{fig:boundary}
+\end{figure}
+
+\textbf{Errors by country.} The forest makes few errors (11--20\,\%) for countries where nearly 90\,\% of the lots are \texttt{Specialty} (Colombia, Honduras, Thailand, Taiwan, Brazil): predicting \texttt{Specialty} for these countries is almost enough. It fails for about half of the lots of countries whose lots are spread over several classes: Mexico (30\,\% \texttt{Commercial}), Ethiopia (54\,\% \texttt{Exemplary}) and Hawaii (22\,\% \texttt{Commercial}, 12\,\% \texttt{Exemplary}). In these countries the origin does not decide the class, and altitude and defects are not strong enough to separate the lots. The model learns the average quality of a country more than the quality of a lot.
+
+\textbf{Missing values as a shortcut.} For \texttt{Exemplary} lots, the forest makes fewer errors when \texttt{color} is missing (32\,\%) than when it is known (67\,\%); for \texttt{Specialty} lots it is the opposite (47\,\% against 25\,\%). So a missing colour pushes the forest away from \texttt{Specialty}. But \texttt{color} is missing for all the lots graded in 2010 and for 79\,\% of the lots graded in 2011, against 5--26\,\% for the other years, and 2010 is also the year with the most \texttt{Exemplary} lots (33\,\%, against 4--13\,\%). A missing colour is mostly a sign of ``graded in 2010--2011'', not a property of the coffee. It helps on this dataset, but it will disappear for new lots, where the colour is filled in. Keeping missingness as information (Section~\ref{sec:definition}) was a reasonable choice for the score, but it makes the model less robust.
+
+\textbf{Calibration.} A probability is calibrated if, among the lots that get 0.3 for a class, about 30\,\% really belong to this class. With \texttt{class\_weight="balanced"}, the errors on the rare classes cost more during training, so we expected the models to give too much probability to these classes. This is the case for both models (Figure~\ref{fig:calibration}): on average the forest gives 0.30 to \texttt{Commercial} (real share 0.14), 0.22 to \texttt{Exemplary} (real share 0.08) and only 0.48 to \texttt{Specialty} (real share 0.78). When the forest gives about 0.6 to \texttt{Commercial}, the lot is \texttt{Commercial} less than half of the time. The forest is less badly calibrated than the baseline (Brier score 0.131, 0.249 and 0.088 for the three classes, against 0.164, 0.307 and 0.125), but its probabilities must be read as scores to rank lots, not as chances. Recalibration (for example \texttt{CalibratedClassifierCV}) would change the predictions too, so it would be a new model to evaluate; we did not do it.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/calibration.pdf}
+  \caption{Reliability curves (out-of-fold, training set; 5 groups of equal size per class). A calibrated model follows the diagonal.}
+  \label{fig:calibration}
+\end{figure}
+
+\textbf{Decision threshold for \texttt{Commercial}.} Section~\ref{sec:experiments} compares the models with their default rule (the class with the highest probability). A buyer can also flag a lot as \texttt{Commercial} as soon as its \texttt{Commercial} score is above a threshold. Figure~\ref{fig:pr} shows the precision and recall for all thresholds. The forest's curve is above the baseline's for every recall above 0.2 (average precision 0.37 against 0.35; a random model gets 0.14). For example, to find 75\,\% of the \texttt{Commercial} lots, the forest needs a threshold of about 0.31 and reaches a precision of 0.26, against 0.24 for the baseline. So a buyer who wants to catch more sub-grade lots should lower the forest's threshold, not go back to the baseline. The precision stays low for both models (at recall 0.64, one flagged lot out of three or fewer is really \texttt{Commercial}): the production data alone does not separate sub-grade lots well. We do not apply a new threshold to the test set, because choosing it after seeing the test results would be a new model selection. In practice, a buyer would choose the threshold from their own costs (a missed bad lot against a good lot tasted for nothing), on the training data.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.65\linewidth]{figures/commercial_pr.pdf}
+  \caption{Precision--recall curve of the \texttt{Commercial} class (out-of-fold, training set). Dots: default rule of each model.}
+  \label{fig:pr}
+\end{figure}
+
+
+\section{From a Model to a Business Tool}
+\label{sec:business}
+
+\textbf{The business problem.} A roaster, a coffee shop that roasts its own coffee, or an importer receives many sample offers for each harvest. Each sample must be roasted and cupped before buying, which takes time from trained tasters, so a buyer may not have time to taste every offer, and it is tempting to stay with the origins and producers one already knows. With a macro F1 of about 0.54, our model cannot replace tasting. But it does not need to: it only needs to \textbf{decide the order} in which the samples are tasted. Ranking uses only the order of the scores, so it works even though the probabilities are not calibrated (Section~\ref{sec:analysis}).
+
+\textbf{How much tasting effort the model saves.} We sort the training lots by their out-of-fold score and count the share of the lots of a class found after tasting the first 10, 20, 30\,\%\ldots\ of the list (Figure~\ref{fig:gain}). A buyer who tastes the 20\,\% of the lots with the highest \texttt{Exemplary} score finds about 60\,\% of the \texttt{Exemplary} lots, against 20\,\% with a random order: three times more great lots for the same number of tasting sessions. The forest and the baseline are close for this use (0.60 and 0.62). The forest is better for the opposite need: putting aside the 20\,\% of the lots with the highest \texttt{Commercial} score removes 56\,\% of the \texttt{Commercial} lots, against 45\,\% with the baseline. In the demo application below, the example list is the 268 test lots: ranked by the final model, the first 54 lots contain 17 of the 21 \texttt{Exemplary} lots. This is higher than the cross-validation estimate, as for the macro F1, so we keep 60\,\% as the realistic value.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/gain_curves.pdf}
+  \caption{Gain curves (out-of-fold, training set): share of the \texttt{Exemplary} (left) or \texttt{Commercial} (right) lots found when the lots are tasted in the order of the model's score. Dotted line: random order.}
+  \label{fig:gain}
+\end{figure}
+
+\textbf{Can the model encourage buyers to try exotic coffees?} A buyer is more likely to try a lot from a less known origin if a tool says that its quality is probably good. We checked the 47 training lots from the 13 countries with fewer than 10 lots (for example Burundi, Laos, Myanmar, Papua New Guinea, Zambia). The forest's error rate on them is 0.30 (95\,\% CI [0.17, 0.43], normal approximation of the binomial, valid here since $np \approx 14$ and $n(1-p) \approx 33$), close to the 0.32 of the other lots: we see no sign that the model fails on rare origins, but the interval is wide. Two facts limit what the model can promise. First, the encoder puts all these countries in one ``infrequent'' column, and a country absent from the data falls in the same column: for an exotic lot, the model judges the altitude, defects, variety and processing, not the origin. Second, rare-origin lots are better than average in the CQI data (17\,\% \texttt{Exemplary}, against 8\,\%), maybe because producers from small origins send only their best lots to the CQI (we did not verify it); the model learns this, so its score for an exotic lot may be optimistic. Our conclusion is that the model can \textbf{encourage} a buyer to taste an exotic lot whose production data looks like that of great lots (it moves the lot up the tasting list), but it cannot \textbf{guarantee} its quality. This is the right level of trust for a sorting tool: the final decision still comes from the cup.
+
+\textbf{Demo application.} We built a small application with Streamlit (\texttt{app/app.py}) to show what such a tool could look like. It uses exactly the final model of this report. A buyer can (1) enter the production data of one lot and get the predicted class, the three scores, the rank of the lot among our lots (``higher than 91\,\% of our lots'' for the \texttt{Exemplary} score) and an advice (``taste first'', ``risk: taste before buying'' or ``normal priority'', from the top 20\,\% of each score); or (2) upload the list of lots offered and get it sorted, with the same advice, ready to download. The application applies the cleaning rules of Section~\ref{sec:definition} to the inputs, and it shows a warning in the cases that our error analysis found risky: a rare or new origin, a missing colour (the grading-year artefact), a missing altitude, and a grading year after 2018 (outside our data).
+
+\textbf{What a company would need to go further.} (1) \emph{Its own data}: the CQI lots are not the offers that a given roaster receives. If the roaster records the production data and its own cupping score for every sample, the model can be retrained on its offers and its own taste, which also removes the selection bias of the CQI data. (2) \emph{Regular retraining and monitoring}: new origins, new processing methods and new years appear every harvest; the share of lots flagged ``taste first'' that are really great is a simple indicator to follow. (3) \emph{A threshold chosen from costs}: the cost of tasting a sample against the cost of buying a bad lot or missing a great one decides how many lots to flag (Section~\ref{sec:analysis}).
+
+
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{Main failure mode.} The model relies on country and altitude. Two lots from the same country and altitude, but with a different work at the farm (picking, fermentation, drying, storage), will get almost the same prediction, because the data does not describe this work, which is a large part of the cup quality. This explains why the errors are high in countries with a mix of quality levels.
+
+\textbf{Behaviour on new data.} Several shifts would lower the performance of the model on lots graded today: the missing-colour signal will disappear (Section~\ref{sec:analysis}); a country or a variety never seen in training falls into the ``infrequent'' category of the encoder and loses most of its information; and the dataset only contains lots that producers chose to submit to the CQI between 2010 and 2018, which are probably better than the average lot on the market. Our cleaning only catches altitudes in feet above 2800: a lot at 800\,m written in feet (about 2600) would be read as a very high altitude, which the model links to \texttt{Exemplary}.
+
+\textbf{Statistical limits.} The test set is small (21 \texttt{Exemplary} lots), so the test score has a wide confidence interval ([0.55, 0.71]) and is higher than the CV score; we keep the nested CV estimate as our main result. The significance test uses the hyperparameters chosen most often by the nested grid search, so the difference may be slightly optimistic; the nested CV result, which does not have this bias, gives the same conclusion.
+
+\textbf{Next steps.} (1) Add country-level contextual data (climate, agriculture, economy) joined on \texttt{country\_of\_origin} and the harvest year, to describe the conditions of production better than the country name alone. (2) Since many errors are close to the boundaries, predict \texttt{total\_cup\_points} with a regression model and cut the predicted score into classes, or use an ordinal model; this uses the order of the classes, which our classifiers ignore. (3) Calibrate the probabilities and choose the \texttt{Commercial} threshold from the costs of a real buyer.
+
+\textbf{Use of AI tools.} We used generative AI (Claude Code) as a coding and writing assistant, under the constraints written in our project rules (no fitted step outside the pipeline, test set used once, assumptions of each statistical test stated). The important prompts and the errors we found in the AI outputs are documented in the \texttt{ai\_governance/} folder. For example, an earlier version of our analysis concluded that the baseline was better for a buyer who wants to catch every bad lot; this was based on a forest with deeper trees than the final model and on the default decision rule only, and Section~\ref{sec:analysis} corrects it.
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We predicted the quality class of coffee lots from production data only, without using the sensory scores that define the target. A random forest with class weights reaches a macro F1 of $0.54 \pm 0.05$ in nested cross-validation, against $0.46 \pm 0.03$ for a logistic regression baseline, and 0.63 on the test set; our goal of 0.55 is close but not reached. The gain is significant with a corrected resampled t-test, and it comes from far fewer false alarms rather than from finding more rare lots. Country and altitude are the main signals. The error analysis shows that part of the remaining error is due to the target itself (lots close to 80 or 85 points), that the model learns the average quality of a country, that one of its signals (missing colour) is an artefact of the grading year, and that its probabilities are not calibrated. For a company, the value of the model is not the predicted class itself but the \textbf{order} it gives to the samples: a roaster who tastes the 20\,\% of the lots ranked first finds about 60\,\% of the great lots, three times more than with a random order. Used this way, the model can also push buyers to taste lots from less known origins when their production data looks like that of great lots, with an explicit warning that it cannot guarantee their quality. Our demo application shows this workflow. The next step is the one that matters most for exotic origins: adding country-level contextual data, so that the model can say something specific about an origin instead of grouping all rare countries together.
+
 
 \begin{thebibliography}{9}
+\bibitem[Breiman(2001)]{breiman2001} Breiman, L. (2001). Random forests. \emph{Machine Learning}, 45(1):5--32.
+\bibitem[Chawla et~al.(2002)]{chawla2002} Chawla, N.~V., Bowyer, K.~W., Hall, L.~O. and Kegelmeyer, W.~P. (2002). SMOTE: synthetic minority over-sampling technique. \emph{Journal of Artificial Intelligence Research}, 16:321--357.
 \bibitem[Cheng(2024)]{cheng2024} Cheng, X. (2024). A comprehensive study of feature selection techniques in machine learning models. \emph{Insights in Computer, Signals and Systems}, 1(1).
+\bibitem[Lema\^{i}tre et~al.(2017)]{lemaitre2017} Lema\^{i}tre, G., Nogueira, F. and Aridas, C.~K. (2017). Imbalanced-learn: a Python toolbox to tackle the curse of imbalanced datasets in machine learning. \emph{Journal of Machine Learning Research}, 18(17):1--5.
 \bibitem[Nadeau and Bengio(2003)]{nadeau2003} Nadeau, C. and Bengio, Y. (2003). Inference for the generalization error. \emph{Machine Learning}, 52(3):239--281.
+\bibitem[Pedregosa et~al.(2011)]{pedregosa2011} Pedregosa, F. et~al. (2011). Scikit-learn: machine learning in Python. \emph{Journal of Machine Learning Research}, 12:2825--2830.
 \end{thebibliography}
+
+
+\appendix
+
+\section{Project Specification (week 1)}
+\label{app:spec}
+
+\begin{enumerate}
+  \item \textbf{Project Title:} Predicting the quality class of specialty coffee lots from production data.
+  \item \textbf{Team Members:} Arthur Belloc, Azel Ouabdesselam, Thomas Pautras, Vladimir Varenne-Welnovski.
+  \item \textbf{Context and Motivation:} roasters and coffee shops buy green coffee lots before tasting them. The official quality is known only after a cupping session by certified graders, which takes time and money. A model that estimates the quality class from the production data could help buyers to choose which lots to taste first.
+  \item \textbf{Problem Statement:} can we predict the quality class of a lot from its origin and production data only, and which features make a coffee well rated?
+  \item \textbf{Project Objectives:} beat the logistic regression baseline (macro F1 of 0.46 in CV) and reach a macro F1 of at least 0.55 in CV, while keeping a good recall on the two rare classes; identify and explain the most important features; add a second dataset and measure if it improves the predictions.
+  \item \textbf{Dataset Description:} Specialty Coffee Quality (CQI) dataset from Kaggle (Section~\ref{sec:dataset}): 1337 lots graded between 2010 and 2018, two files merged on \texttt{lot\_id}, 11 production features, target \texttt{quality\_class} (3 classes). Limitations: small and imbalanced (106 \texttt{Exemplary} lots), many missing or wrong values, and only lots submitted to the CQI, a few years ago. The second dataset is not chosen yet: we plan to join country-level contextual data (climate, environment, economy, agriculture) on \texttt{country\_of\_origin}, and on the harvest year when possible.
+  \item \textbf{Machine Learning Task:} supervised multi-class classification (3 classes).
+  \item \textbf{Baseline Strategy:} dummy classifier and logistic regression with balanced class weights (Section~\ref{sec:baseline}).
+  \item \textbf{Evaluation Strategy:} stratified 80/20 train/test split, 5-fold stratified CV on the training set to compare and tune the models, test set used once for the final model. Main metric: macro F1-score; also \texttt{Commercial} recall, balanced accuracy, precision and recall per class, confusion matrix.
+  \item \textbf{Initial Work Plan:} see Table~\ref{tab:plan}.
+\end{enumerate}
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Initial work plan.}
+  \label{tab:plan}
+  \begin{tabular}{lll}
+    \toprule
+    Week & Main tasks & Members \\
+    \midrule
+    1 & Topic, dataset, problem definition, first exploration, specification & Everyone \\
+    \midrule
+    2 & Cleaning and preprocessing pipeline & Azel \\
+      & Feature and target analysis & Vladimir \\
+      & Train / test split and baseline models & Thomas \\
+      & Search for the contextual dataset & Arthur \\
+    \midrule
+    3 & Tree-based models (random forest, gradient boosting) & Thomas \\
+      & Other models (SVM, k-nearest neighbors), feature selection & Vladimir \\
+      & Merge of the contextual dataset, new features & Azel, Arthur \\
+      & Hyperparameter tuning and comparison with the baseline & Everyone \\
+    \midrule
+    4 & Error analysis and feature importance & Vladimir, Thomas \\
+      & Final report and presentation & Arthur, Azel \\
+      & Final evaluation on the test set, oral presentation & Everyone \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \end{document}
