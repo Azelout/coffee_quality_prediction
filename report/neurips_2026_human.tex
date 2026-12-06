@@ -65,13 +65,12 @@ The dataset is from Kaggle, and it contains 1,337 CQI-certified lots (2010–201
 
 This dataset classify coffee lots in several ratings class, using the ratings of the Specialty Coffee Association (SCA) and the Coffee Quality Institute (CQI). The ratings are on 100 and are embedded in 4 classes:  
 
--  \texttt{Presidential(90+)}  
-
--  \texttt{Exemplary(85-89)}  
-
--  \texttt{Speciality(80-84)}  
-
--  \texttt{Commercial/Sub-Grade(<80)}  
+\begin{itemize}
+  \item \texttt{Presidential(90+)}
+  \item \texttt{Exemplary(85-89)}
+  \item \texttt{Speciality(80-84)}
+  \item \texttt{Commercial/Sub-Grade(<80)}
+\end{itemize}
 
 We can see that 4 over 5 classes are in the 80 to 90 range. To have significant results, our model need to be very good, as the boundaries between the 3 top classes are extremely close.
 
@@ -118,10 +117,10 @@ We aim to find a model with an macro F1 of at least 0.55 in CV on the training s
 \label{sec:baseline}
 
 We have 2 baselines.
-`
--  \textbf{Dummy Classifier}: As our dataset is imbalanced, this baseline will always predict ]\texttt{Speciality}. It will be the minimum score to beat.
-
-- \textbf{Logistic Regression}: we use \texttt{class\_weight="balanced"}. It is the simplest, easily interpretable and linear model we can run in this case. the balanced weights make sure that the model do not discard the minority classes. This is our true performance reference. 
+\begin{itemize}
+  \item \textbf{Dummy Classifier}: As our dataset is imbalanced, this baseline will always predict \texttt{Speciality}. It will be the minimum score to beat.
+  \item \textbf{Logistic Regression}: we use \texttt{class\_weight="balanced"}. It is the simplest, easily interpretable and linear model we can run in this case. the balanced weights make sure that the model do not discard the minority classes. This is our true performance reference.
+\end{itemize}
 
 \textbf{Preprocessing.} We use the same scikit-learn preprocessing pipeline for every model. For numeric
 columns, missing values are replaced by the median, we add a column that says if the value was
