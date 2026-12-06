@@ -64,7 +64,8 @@ Règles : 4–6 entrées dans `PROMPT_LOG.md` et ≥ 4 failles dans `AI_AUDIT.md
 - [ ] Fixer la version de Python (ex. `.python-version` avec 3.12) et la mentionner dans le README
 - [ ] Fixer la version du dataset Kaggle dans `Classification.ipynb` (ou ne plus retélécharger : les CSV sont dans git)
 - [ ] Mettre à jour `CLAUDE.md` (semaine 3 et 4 faites, nouveaux fichiers, `ai_governance/` existe)
-- [x] Commit sur une branche + pull request (fichiers nouveaux : `app/`, `scripts/`, `dataset/external/`, `docs/AUDIT_ET_PISTES.md`, `notebooks/Final_Analysis.ipynb`, `report/rapport_human.tex`, `report/FICHES_REDACTION.md`, nouvelles figures, `TODO.md`)
+- [x] Commit sur la branche `feat/week_4` et push
+- [ ] Ouvrir la pull request `feat/week_4` → `main` et la faire relire (fichiers nouveaux : `app/`, `scripts/`, `dataset/external/`, `docs/AUDIT_ET_PISTES.md`, `notebooks/Final_Analysis.ipynb`, `report/rapport_human.tex`, `report/FICHES_REDACTION.md`, nouvelles figures, `TODO.md`)
 
 ## 4. Soutenance (6 pts individuels : 3 min par personne)
 
