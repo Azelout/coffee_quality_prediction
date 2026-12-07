@@ -1,3 +1,37 @@
 # Coffee quality prediction
 
+Predict the CQI quality class of a green coffee lot (`Commercial` < 80, `Specialty` 80-84, `Exemplary` 85+ points)
+from its production data only, before any tasting.
+
 Dataset: https://www.kaggle.com/datasets/abdurrahmanhakanacar/specialty-coffee-quality-and-sensory-profiles-cqi/data
+
+## Setup
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Contents
+
+| Path | Content |
+|---|---|
+| `notebooks/Classification.ipynb` | Week 2: exploration, cleaning, preprocessing pipeline, baselines (writes `dataset/coffee_clean.csv`) |
+| `notebooks/Experiments.ipynb` | Week 3: model comparison with nested cross-validation, significance test, final model, test set |
+| `notebooks/Final_Analysis.ipynb` | Week 4: error analysis, calibration, decision threshold, business view (which lots to taste first) |
+| `app/app.py` | Demo app for roasters and coffee shops: score one lot or rank a list of lots |
+| `report/` | Report (NeurIPS 2026 LaTeX template) and the figures produced by the notebooks |
+| `ai_governance/` | Contributions, prompt log and AI audit |
+
+Run the notebooks from the `notebooks/` folder, in the order above (they use relative paths).
+Figures use the [SciencePlots](https://github.com/garrettj403/SciencePlots) `science` style (`no-latex` option,
+so no LaTeX installation is needed).
+
+## Demo app
+
+```bash
+streamlit run app/app.py
+```
+
+The app uses the final model of the report (random forest, trained on the 1069 training lots). The example list is
+the 268 test lots, which the model never saw.

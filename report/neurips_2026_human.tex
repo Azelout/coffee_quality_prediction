@@ -1,0 +1,396 @@
+\documentclass{article}
+
+% Squelette du rapport final, à rédiger soi-même.
+% Chaque encadré orange [ID] est un passage à écrire ; la fiche correspondante est dans
+% report/FICHES_REDACTION.md (où trouver l'information dans le code et les figures).
+% Les figures et les tableaux de résultats sont déjà en place (même dossier figures/ que neurips_2026.tex).
+% Avant le rendu : plus aucun \afaire dans le fichier (chercher "\afaire").
+
+\usepackage[preprint]{neurips_2026}
+
+\usepackage[utf8]{inputenc} % allow utf-8 input
+\usepackage[T1]{fontenc}    % use 8-bit T1 fonts
+\usepackage{hyperref}       % hyperlinks
+\usepackage{url}            % simple URL typesetting
+\usepackage{booktabs}       % professional-quality tables
+\usepackage{amsfonts}       % blackboard math symbols
+\usepackage{nicefrac}       % compact symbols for 1/2, etc.
+\usepackage{microtype}      % microtypography
+\usepackage{xcolor}         % colors
+\usepackage{graphicx}       % figures
+
+% Encadré "à écrire" : \afaire{ID}{ce qu'il faut écrire}
+\newcommand{\afaire}[2]{%
+  \par\smallskip\noindent
+  \colorbox{orange!15}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\textbf{[#1] À écrire :} #2\hfill\emph{(fiche #1)}}}%
+  \par\smallskip}
+
+\title{Predicting the Quality Class of Specialty Coffee Lots from Production Data}
+
+\author{%
+  Arthur Belloc \quad Azel Ouabdesselam \quad Thomas Pautras \quad Vladimir Varenne-Welnovski \\
+  ESILV, De Vinci Group --- Machine Learning project (A4, 2026--2027) \\
+  \texttt{arthur.belloc@edu.devinci.fr}
+}
+
+
+\begin{document}
+
+\maketitle
+
+
+\begin{abstract}
+   The outcome of our project is to classify coffee lots in different \texttt{quality\_class}. We also aim to add another dataset to yield more interesting contextual links to deeply understand what features makes a coffee well rated and to predict more efficiently its quality. Some contextual features like more information about the countries, way of harvesting coffee,... will help us make sure our predictions are accurate. All those result could be used in order to create a tool for the coffee roasters and coffee shops to predict an average quality of the lots they plan to buy.
+\end{abstract}
+
+
+\section{Introduction}
+\label{sec:intro}
+
+Roasters buy coffee lots before tasting them. Most of the time, Roasters discovered specialty coffee seeds that they like with trips, real life tasting experiences, ... and only after tasting their potential they are willing to buy lots. They could also secure a good quality coffee by buying lots praised during international tasting competition where lots are manually graded by professionals.  
+All those factors make that it is very hard for little coffee producers to export their lots worldwide, because tasting is expensive for the buyers, and the potential money loss is most of the time not worth the risk of a nice discovery.  
+We want to make a model that could predict the quality of the lots, like that roasters or coffee shop will have a first reassuring information about the quality of the lot, and if a lot is predicted excellent, more people will be willing to try and import those, which would not be the case in the status quo.  
+
+This problem is heavily linked to our major Data and AI, because only a machine learning pipeline can successfully create a tool that will "replace" those tasting certificates, as tasting every lots with humans and producing a non biased evaluation is impossible as way too costly.
+
+\afaire{I3}{liste des contributions (3 ou 4 points, chacun avec un renvoi de section : \texttt{Section\textasciitilde\textbackslash ref\{sec:...\}}).}
+
+\afaire{I4}{où est le code (3 notebooks + l'app) et la phrase « every number comes from this code ».}
+
+
+\section{Dataset}
+\label{sec:dataset}
+
+The dataset is from Kaggle, and it contains 1,337 CQI-certified lots (2010–2018) with SCA sensory scores and terroir data.  
+
+This dataset classify coffee lots in several ratings class, using the ratings of the Specialty Coffee Association (SCA) and the Coffee Quality Institute (CQI). The ratings are on 100 and are embedded in 4 classes:  
+
+\begin{itemize}
+  \item \texttt{Presidential(90+)}
+  \item \texttt{Exemplary(85-89)}
+  \item \texttt{Specialty(80-84)}
+  \item \texttt{Commercial/Sub-Grade(<80)}
+\end{itemize}
+
+We can see that 4 over 5 classes are in the 80 to 90 range. To have significant results, our model need to be very good, as the boundaries between the 3 top classes are extremely close.
+
+Thankfully, it has a 10/10 usability score on kaggle, which ensure us to have exploitable results, and a strong features base to go further in the classification model we aim to build. 
+
+\afaire{D4}{limites : taille, déséquilibre, biais de sélection CQI, valeurs fausses, pays mal étiquetés, présence de 28 robustas.}
+
+\section{Machine Learning Problem and Baseline}
+\label{sec:problem}
+
+\subsection{Problem definition}
+\label{sec:definition}
+
+\textbf{Task and target.} It is a supervised multi-class classification problem. The target is \texttt{quality\_class}. \texttt{Presidential} contains only one lot, so a model cannot learn it: we merge it with \texttt{Exemplary}. We now have 3 classes: \texttt{Specialty (80-84)} with 1046 lots (78\,\%), \texttt{Commercial / Sub-Grade (<80)} with 185 lots (14\,\%) and \texttt{Exemplary (85+)} with 106 lots (8\,\%). The classes are very imbalanced: a model that always answers \texttt{Specialty} already gets 78\,\% accuracy.
+
+\textbf{Input features.} The target is computed from \texttt{total\_cup\_points}, which is the sum of the 10 sensory scores (we checked it: the difference is at most 0.03 points for 1333 of the 1337 lots). So we always remove \texttt{total\_cup\_points}, because it gives the answer directly (data leakage). We also do not use the sensory scores: with them, the model only has to add the scores, and they are not available to a buyer who has not tasted the coffee yet. We use the production data of each lot (Table~\ref{tab:features}). We remove \texttt{lot\_id} (an identifier), \texttt{farm\_name} and \texttt{producer} (too many different values for about 1300 lots).
+
+\textbf{Data cleaning.} Altitudes above 2800\,m (12 lots, probably in feet) and moisture values outside 5--15\,\% (31 lots) are typing errors: they become missing values. \texttt{harvest\_year} is free text (\texttt{"Sept 2009 - April 2010"}, \texttt{"TEST"}\ldots), so we keep the first year with 4 digits. Many columns have missing values (269 for the altitude, 270 for \texttt{color}\ldots). We do not delete these lots: in the training set, \texttt{Exemplary} lots have more missing values (\texttt{color} is missing for 40\,\% of them, against 19\,\% for \texttt{Specialty}), so a missing value is itself a signal. Section~\ref{sec:analysis} shows that this signal is mostly an artefact.
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Input features used by the models.}
+  \label{tab:features}
+  \begin{tabular}{ll}
+    \toprule
+    Type & Features \\
+    \midrule
+    Numeric (6) & \texttt{harvest\_year}, \texttt{grading\_year}, \texttt{altitude\_mean\_meters}, \\
+                & \texttt{moisture\_percentage}, \texttt{category\_one\_defects}, \texttt{category\_two\_defects} \\
+    Categorical (5) & \texttt{country\_of\_origin}, \texttt{region}, \texttt{variety}, \texttt{processing\_method}, \texttt{color} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{First observations only on the training set.} We can get some pretty important information studying the train set only. We can see that Altitude is a boundary between classes, as its median is different for every class (1250m for \texttt{Commercial}, 1350m for \texttt{Specialty} and 1630m for \texttt{Exemplary}). Moreover, the countries gives us also information as 54\,\% of the lots from Ethiopia are \texttt{Exemplary} for example.
+
+\textbf{Outputs and scoring.} The model yields for each coffee lot a predicted class and its probability to be correct. As said before, the dataset is kind of unbalanced, so we do not evaluate the model on accuracy. We chose macro F1-score, which is the mean of the F1 of the 3 classes, with each class having the same weight. We also use a second metric which is the recall of the \texttt{Commercial} class, because we think that the worse thing for a buyer would be to buy a \texttt{Specialty} coffee that was in reality a \texttt{Commercial} one which was misclassified.
+We aim to find a model with an macro F1 of at least 0.55 in CV on the training set to test it on the test set.
+
+
+
+\subsection{Baseline}
+\label{sec:baseline}
+
+We have 2 baselines.
+\begin{itemize}
+  \item \textbf{Dummy Classifier}: As our dataset is imbalanced, this baseline will always predict \texttt{Specialty}. It will be the minimum score to beat.
+  \item \textbf{Logistic Regression}: we use \texttt{class\_weight="balanced"}. It is the simplest, easily interpretable and linear model we can run in this case. the balanced weights make sure that the model do not discard the minority classes. This is our true performance reference.
+\end{itemize}
+
+\textbf{Preprocessing.} We use the same scikit-learn preprocessing pipeline for every model. For numeric
+columns, missing values are replaced by the median, we add a column that says if the value was
+missing, then we scale the values. For text columns, missing values become an "Unknown" category,
+then we use one-hot encoding (categories with fewer than 10 lots are grouped, which is useful for
+region and its 356 values). This gives 72 features.
+\afaire{B3}{le découpage train/test, la CV à 5 plis stratifiée, et pourquoi il n'y a pas de fuite.}
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Baseline results (CV: mean $\pm$ standard deviation over 5 folds of the training set).}
+  \label{tab:baseline}
+  \begin{tabular}{lcccc}
+    \toprule
+    Model & F1 macro (CV) & Balanced acc. (CV) & \texttt{Commercial} recall (CV) & F1 macro (test) \\
+    \midrule
+    Dummy (most frequent) & 0.29 & 0.33 & 0.00 & 0.29 \\
+    Logistic regression (balanced) & 0.46 $\pm$ 0.03 & 0.60 $\pm$ 0.05 & 0.64 $\pm$ 0.05 & 0.52 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\afaire{B4}{lecture du Tableau~\ref{tab:baseline} : ce que fait le dummy, ce que fait la régression logistique, le score à battre.}
+
+
+\section{Model Development and Experiments}
+\label{sec:experiments}
+
+\afaire{E1}{protocole : tout sur le train, mêmes plis, CV imbriquée et pourquoi (le best\_score\_ d'une grid search est optimiste).}
+
+\afaire{E2}{les familles de modèles testées (6 groupes), avec les citations \texttt{\textbackslash citep\{breiman2001\}}, \texttt{chawla2002}, \texttt{lemaitre2017}, \texttt{cheng2024}.}
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Model comparison (nested 5-fold CV on the training set, mean $\pm$ standard deviation).}
+  \label{tab:models}
+  \begin{tabular}{lccc}
+    \toprule
+    Model & Macro F1 & Balanced acc. & \texttt{Commercial} recall \\
+    \midrule
+    Random forest + SMOTE & 0.544 $\pm$ 0.059 & 0.572 $\pm$ 0.071 & 0.51 $\pm$ 0.12 \\
+    Voting (hard) & 0.543 $\pm$ 0.042 & 0.571 $\pm$ 0.052 & 0.55 $\pm$ 0.11 \\
+    \textbf{Random forest} & \textbf{0.539 $\pm$ 0.050} & 0.571 $\pm$ 0.051 & 0.56 $\pm$ 0.12 \\
+    Voting (soft) & 0.539 $\pm$ 0.043 & 0.559 $\pm$ 0.054 & 0.50 $\pm$ 0.09 \\
+    Gradient boosting & 0.498 $\pm$ 0.016 & 0.509 $\pm$ 0.028 & 0.44 $\pm$ 0.05 \\
+    Bagging (decision trees) & 0.485 $\pm$ 0.036 & 0.456 $\pm$ 0.028 & 0.22 $\pm$ 0.06 \\
+    $k$-NN + SMOTE & 0.476 $\pm$ 0.034 & 0.578 $\pm$ 0.061 & 0.60 $\pm$ 0.13 \\
+    Decision tree & 0.468 $\pm$ 0.016 & 0.464 $\pm$ 0.009 & 0.30 $\pm$ 0.05 \\
+    SVM & 0.468 $\pm$ 0.027 & 0.552 $\pm$ 0.069 & 0.52 $\pm$ 0.15 \\
+    \midrule
+    Logistic regression (baseline) & 0.457 $\pm$ 0.028 & 0.602 $\pm$ 0.051 & 0.64 $\pm$ 0.05 \\
+    Filter + LR & 0.457 $\pm$ 0.039 & 0.609 $\pm$ 0.049 & 0.67 $\pm$ 0.06 \\
+    Logistic regression (tuned) & 0.455 $\pm$ 0.028 & 0.591 $\pm$ 0.027 & 0.62 $\pm$ 0.05 \\
+    Logistic regression + SMOTE & 0.455 $\pm$ 0.021 & 0.588 $\pm$ 0.039 & 0.66 $\pm$ 0.08 \\
+    Stacking & 0.454 $\pm$ 0.027 & 0.592 $\pm$ 0.049 & 0.66 $\pm$ 0.05 \\
+    Embedded (L1) + LR & 0.451 $\pm$ 0.033 & 0.593 $\pm$ 0.044 & 0.64 $\pm$ 0.07 \\
+    Wrapper (RFE) + LR & 0.433 $\pm$ 0.010 & 0.558 $\pm$ 0.047 & 0.64 $\pm$ 0.06 \\
+    Dummy (most frequent) & 0.293 $\pm$ 0.000 & 0.333 $\pm$ 0.000 & 0.00 $\pm$ 0.00 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\afaire{E3}{ce qui marche et ce qui ne marche pas (Tableau~\ref{tab:models}, Figure~\ref{fig:comparison}) : forêts, régression logistique réglée, sélection de variables, SMOTE, arbres seuls, stacking.}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/model_comparison.pdf}
+  \caption{Macro F1 of all models (nested 5-fold CV on the training set). Blue: more than 0.03 above the baseline.}
+  \label{fig:comparison}
+\end{figure}
+
+\afaire{E4}{le gain est-il significatif ? test t corrigé de Nadeau et Bengio (\texttt{\textbackslash citet\{nadeau2003\}}), hypothèse de normalité et test de repli, comparaison avec le test naïf.}
+
+\afaire{E5}{choix du modèle final et ses hyperparamètres.}
+
+\afaire{E6}{d'où vient le gain (Figure~\ref{fig:oof}) : classe par classe, avec le modèle final.}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/oof_confusion_final.pdf}
+  \caption{Out-of-fold confusion matrices of the baseline and of the final random forest (training set, 5-fold CV).}
+  \label{fig:oof}
+\end{figure}
+
+\afaire{E7}{résultat sur le test (utilisé une seule fois), intervalle bootstrap, pourquoi le test est plus haut que la CV, objectif 0,55 atteint ou non (Figure~\ref{fig:test}).}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/test_confusion.pdf}
+  \caption{Confusion matrices on the test set (used once, for the final model).}
+  \label{fig:test}
+\end{figure}
+
+\afaire{E8}{quelles variables comptent (importance par permutation, Figure~\ref{fig:importance}).}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/permutation_importance.pdf}
+  \caption{Permutation importance of the final random forest (mean $\pm$ std over the 5 validation folds).}
+  \label{fig:importance}
+\end{figure}
+
+
+\section{Error Analysis}
+\label{sec:analysis}
+
+\afaire{A0}{introduction : prédictions out-of-fold du train, test non réutilisé, \texttt{total\_cup\_points} utilisé seulement après la prédiction.}
+
+\afaire{A1}{erreurs près des seuils 80 et 85 (Figure~\ref{fig:boundary}) et pourquoi c'est en partie une propriété de la cible.}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/boundary_errors.pdf}
+  \caption{Out-of-fold error rate by distance of the cup score to the nearest class boundary (training set).}
+  \label{fig:boundary}
+\end{figure}
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Share of each class and out-of-fold error rate of the final forest, for the countries with at least 30 training lots.}
+  \label{tab:countries}
+  \begin{tabular}{lccccc}
+    \toprule
+    Country & Commercial & Specialty & Exemplary & Lots & Error rate \\
+    \midrule
+    Colombia & 0.04 & 0.91 & 0.05 & 149 & 0.11 \\
+    Honduras & 0.11 & 0.87 & 0.03 & 38 & 0.13 \\
+    Thailand & 0.10 & 0.87 & 0.03 & 30 & 0.17 \\
+    Taiwan & 0.12 & 0.85 & 0.03 & 60 & 0.20 \\
+    Brazil & 0.05 & 0.88 & 0.07 & 109 & 0.20 \\
+    Costa Rica & 0.05 & 0.86 & 0.08 & 37 & 0.30 \\
+    Guatemala & 0.18 & 0.77 & 0.05 & 144 & 0.37 \\
+    Mexico & 0.30 & 0.69 & 0.01 & 198 & 0.51 \\
+    Ethiopia & 0.00 & 0.46 & 0.54 & 37 & 0.51 \\
+    United States (Hawaii) & 0.22 & 0.66 & 0.12 & 58 & 0.52 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\afaire{A2}{erreurs par pays (Tableau~\ref{tab:countries}) : où le modèle réussit, où il échoue, et ce que cela dit de ce qu'il apprend.}
+
+\afaire{A3}{\texttt{color} manquant comme raccourci, lien avec l'année de gradage, conséquence pour de nouveaux lots.}
+
+\afaire{A4}{calibration (Figure~\ref{fig:calibration}) : définition, effet des poids de classe, Brier, conséquence pour la lecture des probabilités.}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/calibration.pdf}
+  \caption{Reliability curves (out-of-fold, training set; 5 groups of equal size per class). A calibrated model follows the diagonal.}
+  \label{fig:calibration}
+\end{figure}
+
+\afaire{A5}{seuil de décision pour \texttt{Commercial} (Figure~\ref{fig:pr}) : courbe précision--rappel, point par défaut, pourquoi on n'applique pas de nouveau seuil au test.}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.65\linewidth]{figures/commercial_pr.pdf}
+  \caption{Precision--recall curve of the \texttt{Commercial} class (out-of-fold, training set). Dots: default rule of each model.}
+  \label{fig:pr}
+\end{figure}
+
+
+\section{From a Model to a Business Tool}
+\label{sec:business}
+
+\afaire{M1}{le problème métier : qui reçoit des échantillons, pourquoi on ne peut pas tout goûter, pourquoi un modèle imparfait peut être utile s'il sert à ordonner les lots.}
+
+\afaire{M2}{combien d'effort de dégustation le modèle fait gagner (Figure~\ref{fig:gain}) ; illustration sur les lots de test dans l'app.}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{figures/gain_curves.pdf}
+  \caption{Gain curves (out-of-fold, training set): share of the \texttt{Exemplary} (left) or \texttt{Commercial} (right) lots found when the lots are tasted in the order of the model's score. Dotted line: random order.}
+  \label{fig:gain}
+\end{figure}
+
+\afaire{M3}{le modèle peut-il encourager l'achat de cafés exotiques ? résultat sur les origines rares, intervalle de confiance et ses hypothèses, deux limites, conclusion « encourager, pas garantir ».}
+
+\afaire{M4}{l'application de démo : ce qu'elle fait, ce qu'elle affiche, les avertissements. (Optionnel : une capture d'écran dans \texttt{figures/}.)}
+
+\afaire{M5}{ce qu'il faudrait à une entreprise pour aller plus loin (données propres, réentraînement et suivi, seuil choisi selon les coûts).}
+
+
+\section{Going Further: Contextual Data}
+\label{sec:further}
+
+\afaire{G1}{quel jeu de données a été ajouté, pourquoi, comment il a été joint (clés, table de correspondance des pays, année utilisée) et comment la fuite temporelle a été évitée.}
+
+\afaire{G2}{protocole d'évaluation (CV groupée par producteur et/ou test temporel), résultats avec et sans les nouvelles variables, et conclusion honnête même si le gain est nul. Ajouter les figures dans \texttt{figures/}.}
+
+
+\section{Discussion}
+\label{sec:discussion}
+
+\afaire{X1}{mode d'échec principal du modèle (pays et altitude, pas le travail à la ferme).}
+
+\afaire{X2}{comportement sur de nouvelles données : dérive temporelle (validation 2016--2018), raccourci \texttt{color}, origines inconnues, biais de sélection, altitudes en pieds. Ajouter ici les résultats de l'audit (validation temporelle, doublons, producteurs partagés, robustas).}
+
+\afaire{X3}{limites statistiques : petit test, écart-type des plis vs intervalle de confiance, hyperparamètres choisis sur le train.}
+
+\afaire{X4}{suite du projet : dataset contextuel, approche ordinale, calibration et seuils métier.}
+
+\afaire{X5}{déclaration d'usage de l'IA (renvoi au dossier \texttt{ai\_governance/}, exemple d'erreur corrigée).}
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+\afaire{C1}{conclusion orientée entreprise : résultat principal, ce que le modèle sait et ne sait pas faire, valeur pour un torréfacteur, prochaine étape.}
+
+
+\begin{thebibliography}{9}
+\bibitem[Breiman(2001)]{breiman2001} Breiman, L. (2001). Random forests. \emph{Machine Learning}, 45(1):5--32.
+\bibitem[Chawla et~al.(2002)]{chawla2002} Chawla, N.~V., Bowyer, K.~W., Hall, L.~O. and Kegelmeyer, W.~P. (2002). SMOTE: synthetic minority over-sampling technique. \emph{Journal of Artificial Intelligence Research}, 16:321--357.
+\bibitem[Cheng(2024)]{cheng2024} Cheng, X. (2024). A comprehensive study of feature selection techniques in machine learning models. \emph{Insights in Computer, Signals and Systems}, 1(1).
+\bibitem[Lema\^{i}tre et~al.(2017)]{lemaitre2017} Lema\^{i}tre, G., Nogueira, F. and Aridas, C.~K. (2017). Imbalanced-learn: a Python toolbox to tackle the curse of imbalanced datasets in machine learning. \emph{Journal of Machine Learning Research}, 18(17):1--5.
+\bibitem[Nadeau and Bengio(2003)]{nadeau2003} Nadeau, C. and Bengio, Y. (2003). Inference for the generalization error. \emph{Machine Learning}, 52(3):239--281.
+\bibitem[Pedregosa et~al.(2011)]{pedregosa2011} Pedregosa, F. et~al. (2011). Scikit-learn: machine learning in Python. \emph{Journal of Machine Learning Research}, 12:2825--2830.
+\end{thebibliography}
+
+
+\appendix
+
+\section{Project Specification (week 1)}
+\label{app:spec}
+
+\afaire{S0}{les 10 rubriques du cahier des charges de la semaine 1 (une ou deux phrases chacune) ; le tableau du plan de travail est déjà rempli.}
+
+\begin{enumerate}
+  \item \textbf{Project Title:}
+  \item \textbf{Team Members:} Arthur Belloc, Azel Ouabdesselam, Thomas Pautras, Vladimir Varenne-Welnovski.
+  \item \textbf{Context and Motivation:}
+  \item \textbf{Problem Statement:}
+  \item \textbf{Project Objectives:}
+  \item \textbf{Dataset Description:}
+  \item \textbf{Machine Learning Task:}
+  \item \textbf{Baseline Strategy:}
+  \item \textbf{Evaluation Strategy:}
+  \item \textbf{Initial Work Plan:} see Table~\ref{tab:plan}.
+\end{enumerate}
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Initial work plan.}
+  \label{tab:plan}
+  \begin{tabular}{lll}
+    \toprule
+    Week & Main tasks & Members \\
+    \midrule
+    1 & Topic, dataset, problem definition, first exploration, specification & Everyone \\
+    \midrule
+    2 & Cleaning and preprocessing pipeline & Azel \\
+      & Feature and target analysis & Vladimir \\
+      & Train / test split and baseline models & Thomas \\
+      & Search for the contextual dataset & Arthur \\
+    \midrule
+    3 & Tree-based models (random forest, gradient boosting) & Thomas \\
+      & Other models (SVM, k-nearest neighbors), feature selection & Vladimir \\
+      & Merge of the contextual dataset, new features & Azel, Arthur \\
+      & Hyperparameter tuning and comparison with the baseline & Everyone \\
+    \midrule
+    4 & Error analysis and feature importance & Vladimir, Thomas \\
+      & Final report and presentation & Arthur, Azel \\
+      & Final evaluation on the test set, oral presentation & Everyone \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\end{document}
