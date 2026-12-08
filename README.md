@@ -19,11 +19,14 @@ pip install -r requirements.txt
 | `notebooks/Classification.ipynb` | Week 2: exploration, cleaning, preprocessing pipeline, baselines (writes `dataset/coffee_clean.csv`) |
 | `notebooks/Experiments.ipynb` | Week 3: model comparison with nested cross-validation, significance test, final model, test set |
 | `notebooks/Final_Analysis.ipynb` | Week 4: error analysis, calibration, decision threshold, business view (which lots to taste first) |
+| `notebooks/Market_Context.ipynb` | Going further: market context. Do the countries with better CQI lots export more, or at a higher price? (FAOSTAT exports + USDA production) |
+| `scripts/get_market_data.py` | Rebuilds the two market extracts of `dataset/external/` from the FAOSTAT and USDA bulk files |
 | `app/app.py` | Demo app for roasters and coffee shops: score one lot or rank a list of lots |
 | `report/` | Report (NeurIPS 2026 LaTeX template) and the figures produced by the notebooks |
 | `ai_governance/` | Contributions, prompt log and AI audit |
 
 Run the notebooks from the `notebooks/` folder, in the order above (they use relative paths).
+`Market_Context.ipynb` only needs `dataset/coffee_clean.csv` and the files of `dataset/external/`.
 Figures use the [SciencePlots](https://github.com/garrettj403/SciencePlots) `science` style (`no-latex` option,
 so no LaTeX installation is needed).
 

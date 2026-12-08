@@ -5,9 +5,9 @@ and a verified fix.
 
 | # | Flaw | Type | Author | Status |
 |---|---|---|---|---|
-| 1 | Secondary metric compared to a baseline value that only existed on the test set | Evaluation / test-set reuse | Azel Ouabdesselam | Fixed in report, notebook TODO |
+| 1 | Secondary metric compared to a baseline value that only existed on the test set | Evaluation / test-set reuse | Azel Ouabdesselam | Fixed (report and notebook) |
 | 2 | Lots of the same producer treated as independent: train/test and CV folds share producers (group leakage) | Evaluation / data leakage | Arthur Belloc | Measured in `Final_Analysis.ipynb` §8; report text TODO |
-| 3 | TODO | | Thomas Pautras | |
+| 3 | Country quality compared with export prices without separating arabica and robusta (both sides of the join) | Data integration / confounding | Thomas Pautras | Fixed in `Market_Context.ipynb`; author to verify |
 | 4 | TODO | | Vladimir Varenne-Welnovski | |
 
 ---
@@ -61,8 +61,8 @@ the notebook.
    With one label in `labels`, `average="macro"` returns the recall of that class alone.
 2. Write the cross-validated baseline value in the report: `Commercial` recall
    **0.64 ± 0.05** (done in `report/neurips_2026.tex`).
-3. **TODO:** add the scorer to the notebook (cross-validation cell) so the value is reproduced
-   there.
+3. Scorer added to the cross-validation cell of `Classification.ipynb` (commit `35546c4`), so the value is
+   reproduced there (0.64 ± 0.05).
 
 ### Verification
 
@@ -166,6 +166,67 @@ sound?" (no).
 - Side finding: the temporal split is much harder (about 0.39), which is a separate limit (time shift) and is
   discussed in the report.
 
-## Flaw 3 — TODO (Thomas Pautras)
+## Flaw 3 — Country quality compared with export prices without separating arabica and robusta
+
+- **Author:** Thomas Pautras
+- **Tool:** Claude Code (Claude Opus 5.5)
+- **Date:** 2026-12-09
+- **Related prompt:** `PROMPT_LOG.md`, entry 3
+- **How it was found:** the AI's first result looked suspicious: Uganda had one of the best mean cup scores and the lowest
+  export price. The AI traced it to the species mix, on both sides of the comparison. **Drafted by Claude Code at the
+  author's request: the author must rerun `notebooks/Market_Context.ipynb` and check the numbers below before keeping
+  this entry.**
+
+### What the AI produced
+
+The first version of the market analysis joined, by country:
+
+- the mean `total_cup_points` of **all** training lots of the country;
+- the FAOSTAT export price of the item "Coffee, green" (export value / export quantity, 2010–2018);
+
+and computed a Spearman correlation on 18 countries: ρ = 0.21 (p = 0.40), reported to the author as "no clear link
+between CQI quality and export price".
+
+### Why it is wrong
+
+The two sides do not measure the same coffee:
+
+- **Price side.** FAOSTAT "Coffee, green" mixes arabica and robusta. Robusta is a cheaper species, so the export price
+  of Uganda, Indonesia or Tanzania mostly reflects how much robusta they grow. With the USDA PSD production data, the
+  arabica share alone is strongly linked to the export price (ρ = 0.69, p = 0.007, 14 exporters).
+- **Quality side.** The mean cup score included the 22 robusta lots of the training set, which are graded with
+  another cupping form (known since `Final_Analysis.ipynb` section 8). India's mean was computed on 12 lots of which
+  11 are robusta; Uganda's on 28 lots of which 7 are robusta.
+
+So the first correlation compared robusta prices with a mix of arabica and robusta cup scores.
+
+### Root cause
+
+The AI joined the two tables on the only shared key (the country) and checked that every country was found, but did
+not check that both tables describe the **same product**. It did not reuse a fact already documented in the project
+(the 28 robusta lots), and it read a country-level average as if it described the CQI lots.
+
+### Fix
+
+1. Remove the robusta lots before computing the quality of each country (same matching as `Final_Analysis.ipynb` §8).
+2. Add a second external source, USDA PSD (arabica and robusta production per country), and test on three sets of
+   countries: all, exporters of at least 1 000 t/year (reliable price), and also at least 80 % arabica.
+3. Report the arabica share vs price correlation as the main confounder, and write in the conclusion that a
+   country-level correlation says nothing about single lots.
+
+### Verification
+
+`notebooks/Market_Context.ipynb`, sections 1 and 5 (Spearman ρ, p-value, 95 % bootstrap interval):
+
+| Mean cup score vs export price | Countries | ρ | p-value |
+|---|---|---|---|
+| First version (robusta lots included, all countries) | 18 | 0.21 | 0.40 |
+| Robusta lots removed, all countries | 17 | 0.13 [−0.39, 0.60] | 0.63 |
+| … exporters ≥ 1 000 t/year | 14 | 0.25 [−0.46, 0.71] | 0.39 |
+| … and arabica ≥ 80 % | 10 | 0.50 [−0.26, 0.89] | 0.14 |
+
+- India leaves the analysis (1 arabica training lot left); Uganda's mean goes from 83.5 to 84.0.
+- The correlation becomes stronger once the species mix is removed, but it is never significant: the conclusion
+  changes from "no link" to "possible positive link, not shown with 10 countries".
 
 ## Flaw 4 — TODO (Vladimir Varenne-Welnovski)

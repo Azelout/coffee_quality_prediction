@@ -50,6 +50,13 @@ def make_model():
 def clean(lots):
     # same cleaning rules as Classification.ipynb: impossible values become missing
     lots = lots.copy()
+    # in an uploaded CSV, harvest_year can be free text ("2017/2018", "TEST"): keep the first 4-digit year
+    lots["harvest_year"] = pd.to_numeric(
+        lots["harvest_year"].astype("string").str.extract(r"((?:19|20)\d{2})")[0], errors="coerce"
+    ).astype(float)
+    # other numeric columns: text that is not a number becomes missing (instead of crashing the model)
+    for col in NUM_COLS[1:]:
+        lots[col] = pd.to_numeric(lots[col], errors="coerce").astype(float)
     lots.loc[lots["altitude_mean_meters"] > 2800, "altitude_mean_meters"] = np.nan
     lots.loc[~lots["moisture_percentage"].between(5, 15), "moisture_percentage"] = np.nan
     return lots
@@ -83,6 +90,13 @@ def score(model, oof, lots):
     result.loc[result["Exemplary rank"] >= 1 - TOP_SHARE, "Advice"] = "Taste first (possible great lot)"
     result.loc[result["Commercial rank"] >= 1 - TOP_SHARE, "Advice"] = "Risk: taste before buying"
     return result
+
+
+def ignored_values(lots):
+    # numeric values given in the file but not used by the model after cleaning
+    # (text, altitude above 2800 m, moisture outside 5-15 %, e.g. 0.11 instead of 11)
+    lost = lots[NUM_COLS].notna() & clean(lots)[NUM_COLS].isna()
+    return lost.apply(lambda row: ", ".join(row.index[row]), axis=1)
 
 
 def warnings_for(lot, X_train):
@@ -188,10 +202,16 @@ with tab_list:
         else:
             ranking = score(model, oof, lots[NUM_COLS + CAT_COLS])
             ranking.insert(0, "Country", lots["country_of_origin"])
+            ranking["Ignored values"] = ignored_values(lots[NUM_COLS + CAT_COLS])
             ranking = ranking.sort_values("Exemplary score", ascending=False)
             n_top = int(np.ceil(TOP_SHARE * len(ranking)))
             st.markdown(f"**{len(ranking)} lots**, sorted by `Exemplary` score. "
                         f"Taste first: the {n_top} lots at the top of the list.")
+            n_ignored = (ranking["Ignored values"] != "").sum()
+            if n_ignored:
+                st.warning(f"{n_ignored} lots have values the model cannot use (see the column `Ignored values`): "
+                           "text instead of a number, altitude above 2800 m, or moisture outside 5-15 % "
+                           "(write 11 for 11 %, not 0.11). They are treated as missing.")
 
             if use_example and st.checkbox("Show the real class (demo only: a buyer would not know it)"):
                 ranking["Real class"] = y_test.loc[ranking.index]

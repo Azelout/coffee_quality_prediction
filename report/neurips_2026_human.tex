@@ -40,7 +40,7 @@
 
 
 \begin{abstract}
-   The outcome of our project is to classify coffee lots in different \texttt{quality\_class}. We also aim to add another dataset to yield more interesting contextual links to deeply understand what features makes a coffee well rated and to predict more efficiently its quality. Some contextual features like more information about the countries, way of harvesting coffee,... will help us make sure our predictions are accurate. All those result could be used in order to create a tool for the coffee roasters and coffee shops to predict an average quality of the lots they plan to buy.
+   The outcome of our project is to classify coffee lots in different \texttt{quality\_class}. We also add market data (exports and arabica share of each country) to see if the countries with better lots sell more, or at a higher price; these data give context, they are not used by the model. All those result could be used in order to create a tool for the coffee roasters and coffee shops to predict an average quality of the lots they plan to buy.
 \end{abstract}
 
 
@@ -51,7 +51,7 @@ Roasters buy coffee lots before tasting them. Most of the time, Roasters discove
 All those factors make that it is very hard for little coffee producers to export their lots worldwide, because tasting is expensive for the buyers, and the potential money loss is most of the time not worth the risk of a nice discovery.  
 We want to make a model that could predict the quality of the lots, like that roasters or coffee shop will have a first reassuring information about the quality of the lot, and if a lot is predicted excellent, more people will be willing to try and import those, which would not be the case in the status quo.  
 
-This problem is heavily linked to our major Data and AI, because only a machine learning pipeline can successfully create a tool that will "replace" those tasting certificates, as tasting every lots with humans and producing a non biased evaluation is impossible as way too costly.
+This problem is heavily linked to our major Data and AI, because a machine learning model can sort the lots before any tasting: it does not replace the tasting certificates, but it tells a buyer which samples to taste first, as tasting every lots with humans and producing a non biased evaluation is impossible as way too costly.
 
 \afaire{I3}{liste des contributions (3 ou 4 points, chacun avec un renvoi de section : \texttt{Section\textasciitilde\textbackslash ref\{sec:...\}}).}
 
@@ -72,9 +72,9 @@ This dataset classify coffee lots in several ratings class, using the ratings of
   \item \texttt{Commercial/Sub-Grade(<80)}
 \end{itemize}
 
-We can see that 4 over 5 classes are in the 80 to 90 range. To have significant results, our model need to be very good, as the boundaries between the 3 top classes are extremely close.
+We can see that 3 of the 4 classes are above 80 points, only 5 points apart. To have significant results, our model need to be very good, as the boundaries between the 3 top classes are extremely close.
 
-Thankfully, it has a 10/10 usability score on kaggle, which ensure us to have exploitable results, and a strong features base to go further in the classification model we aim to build. 
+The Kaggle dataset (version 1, licence CC0 public domain) is a copy of the CQI scrape of January 2018 published by \citet{jldbc2018} (MIT licence). It is well documented, but this does not mean the data is clean: some values are wrong (altitudes in feet, lots labelled with the wrong country) and 28 lots are robusta, not arabica (see the limits below).
 
 \afaire{D4}{limites : taille, déséquilibre, biais de sélection CQI, valeurs fausses, pays mal étiquetés, présence de 28 robustas.}
 
@@ -108,7 +108,7 @@ Thankfully, it has a 10/10 usability score on kaggle, which ensure us to have ex
 
 \textbf{First observations only on the training set.} We can get some pretty important information studying the train set only. We can see that Altitude is a boundary between classes, as its median is different for every class (1250m for \texttt{Commercial}, 1350m for \texttt{Specialty} and 1630m for \texttt{Exemplary}). Moreover, the countries gives us also information as 54\,\% of the lots from Ethiopia are \texttt{Exemplary} for example.
 
-\textbf{Outputs and scoring.} The model yields for each coffee lot a predicted class and its probability to be correct. As said before, the dataset is kind of unbalanced, so we do not evaluate the model on accuracy. We chose macro F1-score, which is the mean of the F1 of the 3 classes, with each class having the same weight. We also use a second metric which is the recall of the \texttt{Commercial} class, because we think that the worse thing for a buyer would be to buy a \texttt{Specialty} coffee that was in reality a \texttt{Commercial} one which was misclassified.
+\textbf{Outputs and scoring.} The model yields for each coffee lot a predicted class and a score for each class. Because of the class weights, these scores are not true probabilities (Section~\ref{sec:analysis}): we use them to rank the lots. As said before, the dataset is kind of unbalanced, so we do not evaluate the model on accuracy. We chose macro F1-score, which is the mean of the F1 of the 3 classes, with each class having the same weight. We also use a second metric which is the recall of the \texttt{Commercial} class, because we think that the worse thing for a buyer would be to buy a \texttt{Specialty} coffee that was in reality a \texttt{Commercial} one which was misclassified.
 We aim to find a model with an macro F1 of at least 0.55 in CV on the training set to test it on the test set.
 
 
@@ -131,9 +131,10 @@ region and its 356 values). This gives 72 features.
 
 \begin{table}[h]
   \centering
-  \small
+  \footnotesize
   \caption{Baseline results (CV: mean $\pm$ standard deviation over 5 folds of the training set).}
   \label{tab:baseline}
+  \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lcccc}
     \toprule
     Model & F1 macro (CV) & Balanced acc. (CV) & \texttt{Commercial} recall (CV) & F1 macro (test) \\
@@ -337,6 +338,7 @@ region and its 356 values). This gives 72 features.
 
 \begin{thebibliography}{9}
 \bibitem[Breiman(2001)]{breiman2001} Breiman, L. (2001). Random forests. \emph{Machine Learning}, 45(1):5--32.
+\bibitem[LeDoux(2018)]{jldbc2018} LeDoux, J. (2018). Coffee Quality Database (scrape of the Coffee Quality Institute review pages, January 2018). GitHub repository \url{https://github.com/jldbc/coffee-quality-database}, MIT licence.
 \bibitem[Chawla et~al.(2002)]{chawla2002} Chawla, N.~V., Bowyer, K.~W., Hall, L.~O. and Kegelmeyer, W.~P. (2002). SMOTE: synthetic minority over-sampling technique. \emph{Journal of Artificial Intelligence Research}, 16:321--357.
 \bibitem[Cheng(2024)]{cheng2024} Cheng, X. (2024). A comprehensive study of feature selection techniques in machine learning models. \emph{Insights in Computer, Signals and Systems}, 1(1).
 \bibitem[Lema\^{i}tre et~al.(2017)]{lemaitre2017} Lema\^{i}tre, G., Nogueira, F. and Aridas, C.~K. (2017). Imbalanced-learn: a Python toolbox to tackle the curse of imbalanced datasets in machine learning. \emph{Journal of Machine Learning Research}, 18(17):1--5.

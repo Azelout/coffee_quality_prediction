@@ -1,4 +1,4 @@
-"""Checks run during the technical audit (docs/AUDIT_ET_PISTES.md).
+"""Checks run during the technical audit of week 4.
 
 Run from the repository root:
     python scripts/audit_checks.py            # all checks (a few minutes)

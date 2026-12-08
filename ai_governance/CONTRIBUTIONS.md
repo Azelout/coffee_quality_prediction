@@ -18,7 +18,7 @@ explain every function, hyperparameter and library call of their module in the o
 |---|---|---|
 | Arthur Belloc | TODO | TODO |
 | Azel Ouabdesselam | 1 | 1 |
-| Thomas Pautras | TODO | TODO |
+| Thomas Pautras | 1 (entry 3) | 1 (flaw 3) |
 | Vladimir Varenne-Welnovski | TODO | TODO |
 
 ## Work done so far (from git history)
@@ -32,5 +32,6 @@ explain every function, hyperparameter and library call of their module in the o
 | 2026-11-25 | LainD | "minor work changes" — TODO: describe |
 | 2026-11-27 | Azelout | Datasets committed, NeurIPS 2026 report template |
 | 2026-11-27 | Azel Ouabdesselam | Report Step 3 (ML problem definition), governance files |
+| 2026-12-09 | TPautras | Second dataset: market context (`Market_Context.ipynb`, FAOSTAT + USDA extracts), `CLAUDE.md` update |
 
 TODO: map the git usernames to students (`LainD` = ?).

@@ -58,23 +58,52 @@ Uncaught leakage caps the technical grade at 10/20.
   pipeline keeps missing indicators and an `"Unknown"` category rather than dropping rows.
 - **Preprocessing pipeline:** numeric → median imputation + indicator + `StandardScaler`;
   categorical → constant `"Unknown"` + `OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=10)`.
-- **Baselines (week 2, done):** Dummy most-frequent (macro F1 ≈ 0.29) and
+- **Baselines (week 2):** Dummy most-frequent (macro F1 ≈ 0.29) and
   `LogisticRegression(class_weight="balanced")` (CV macro F1 ≈ 0.46 ± 0.03, test 0.52).
-  **New models must beat ≈ 0.46 macro F1 in CV.**
+- **Final model (week 3, `Experiments.ipynb`):** `RandomForestClassifier(n_estimators=300, max_depth=10,
+  min_samples_leaf=1, class_weight="balanced", random_state=42)`, chosen by grid search after a 17-model comparison
+  with nested CV and a significance test. Nested CV macro F1 0.539 ± 0.050; test 0.63 (one seed; 0.61–0.62 over seeds).
+  The test set has been used: **do not evaluate anything new on it.**
+- **Robustness (week 4, `Final_Analysis.ipynb` §8):** CV grouped by producer ≈ 0.53; temporal test (train ≤ 2015,
+  test 2016–2018) ≈ 0.39 — the main limit. 28 lots are **robusta** (other cupping form), found with
+  `dataset/external/robusta_data_cleaned.csv`; they are flagged, not yet removed from the model.
+  New experiments should use grouped CV (`StratifiedGroupKFold`, groups = producer, else farm, else lot).
 
 ## Repository layout
 
 ```
 dataset/        coffee_production_lots.csv + coffee_sensory_evaluations.csv (raw, join on lot_id)
-                coffee_clean.csv (written by the notebook; contains the train/test `split` column)
-notebooks/      Classification.ipynb — EDA, cleaning, preprocessing, baselines
-report/         neurips_2026.tex / .sty / .pdf (NeurIPS 2026 LaTeX template)
-docs/           course PDFs (untracked)
+                coffee_clean.csv (written by Classification.ipynb; contains the train/test `split` column)
+dataset/external/  robusta_data_cleaned.csv (jldbc, finds the 28 robusta lots)
+                faostat_coffee_green_exports.csv, usda_psd_coffee_production.csv (market extracts)
+                README.md lists source, licence and use of each file
+notebooks/      Classification.ipynb   week 2 — EDA, cleaning, preprocessing, baselines
+                Experiments.ipynb      week 3 — model comparison, nested CV, final model, test set
+                Final_Analysis.ipynb   week 4 — error analysis, calibration, business view, robustness
+                Market_Context.ipynb   going further — country quality vs FAOSTAT exports / USDA arabica share
+app/app.py      Streamlit demo (score one lot / rank a list); retrains the final model at startup
+scripts/        audit_checks.py (technical audit), get_market_data.py (rebuilds the market extracts)
+report/         neurips_2026_human.tex (working report), rapport_human.tex (skeleton), neurips_2026.tex
+                (old AI draft, reference only), figures/ (PDF figures written by the notebooks)
+ai_governance/  CONTRIBUTIONS.md, PROMPT_LOG.md, AI_AUDIT.md
+docs/           course PDFs + AUDIT_ET_PISTES.md (internal audit, French) — tracked in git, not part of the submission
+TODO.md         internal task list (French), not part of the submission
 requirements.txt pinned dependencies
 ```
 
+**Demo tool:** the team keeps the Streamlit app (`streamlit run app/app.py`). A static HTML site was considered and
+rejected: it would need the forest exported to JavaScript, i.e. a second copy of the model to keep in sync.
+
+**Market context (going further):** retail sales data cannot be joined to our lots (no lot, origin or score), so the
+extension works at the **country level**: mean cup score of the arabica training lots vs export quantity and price per
+kg (FAOSTAT, 2010–2018), controlled by the arabica share (USDA PSD). Result: no link with quantity; positive but
+non-significant link with price; the arabica share explains the price best. These variables are **not** model
+features (one value per country, already carried by the country one-hot).
+
 Dataset source: Kaggle `abdurrahmanhakanacar/specialty-coffee-quality-and-sensory-profiles-cqi`
-(1337 lots). The notebook downloads it with `kagglehub` (`force_download=True`, overwrites `dataset/`).
+(1337 lots, version 1, licence CC0; a copy of the jldbc CQI scrape of January 2018, MIT). `Classification.ipynb`
+downloads version 1 with `kagglehub` into its cache and copies the 2 CSV files to `dataset/`. Never use
+`output_dir="./../dataset"` with `force_download=True`: it empties the whole folder, including `dataset/external/`.
 
 ## Conventions
 
@@ -92,15 +121,15 @@ Dataset source: Kaggle `abdurrahmanhakanacar/specialty-coffee-quality-and-sensor
 |---|---|---|
 | 1 | Project definition & dataset (spec doc 2–3 pages) | 15 % |
 | 2 | Data preparation & baseline — **done** | 25 % |
-| 3 | Model development & experiments, compared to baseline | 30 % |
-| 4 | Final report & oral presentation | 30 % |
+| 3 | Model development & experiments, compared to baseline — **done** | 30 % |
+| 4 | Final report & oral presentation — analysis done, report and defense **in progress** | 30 % |
 
 ## Submission checklist (Moodle `Group_XX_DS_Project.zip`)
 
 ```
 requirements.txt            pinned versions
 notebooks/ (or src/)        relative paths
-report/Report_Group_XX.pdf  (currently report/neurips_2026.pdf — rename at submission)
+report/Report_Group_XX.pdf  (compiled from report/neurips_2026_human.tex — rename at submission)
 ai_governance/
   CONTRIBUTIONS.md          ownership matrix: 4 modules, 1 owner per student
   PROMPT_LOG.md             4–6 high-stakes prompts, ≥ 1 per student, bare → constrained iteration
@@ -108,6 +137,7 @@ ai_governance/
 ```
 
 Missing folders/governance files: −2 pts. A student with no entry in both PROMPT_LOG.md and
-AI_AUDIT.md: −2 pts individually. The `ai_governance/` folder and its three files do not exist yet.
+AI_AUDIT.md: −2 pts individually. The `ai_governance/` files exist; entries are still missing for some students and
+the module matrix of `CONTRIBUTIONS.md` is TODO (see `TODO.md` §2).
 
 Team: Arthur Belloc, Azel Ouabdesselam, Thomas Pautras, Vladimir Varenne-Welnovski.
