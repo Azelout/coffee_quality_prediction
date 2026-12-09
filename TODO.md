@@ -36,7 +36,7 @@ Fichier de travail : `report/neurips_2026_human.tex` (copie rédigée du squelet
 - [ ] Baseline `[B3]`–`[B4]`
 - [ ] Expériences `[E1]`–`[E8]` (utiliser le modèle final, **pas** `oof_confusion.pdf`)
 - [ ] Analyse d'erreurs `[A0]`–`[A5]`
-- [ ] Vue entreprise `[M1]`–`[M5]` (+ capture d'écran de l'app dans `report/figures/app.png`)
+- [ ] Vue entreprise `[M1]`–`[M5]` (+ capture d'écran de l'app dans `report/figures/app.png`) : l'app est maintenant un outil de **tri** (priorité + rang « top X % »), plus de classe prédite
 - [ ] Discussion `[X1]`–`[X5]` — **inclure la robustesse** : producteurs partagés, validation temporelle, graine, robustas (`Final_Analysis.ipynb` section 8)
 - [ ] Conclusion `[C1]`
 - [ ] Annexe cahier des charges `[S0]`
@@ -48,24 +48,24 @@ Fichier de travail : `report/neurips_2026_human.tex` (copie rédigée du squelet
 
 Règles : 4–6 entrées dans `PROMPT_LOG.md` et ≥ 4 failles dans `AI_AUDIT.md`, **au moins 1 de chaque par étudiant** (sinon −2 pts individuels) ; tout usage substantiel de l'IA doit être déclaré (sinon −4 pts pour le groupe).
 
-- [ ] **Arthur** — `PROMPT_LOG.md` entrée 2 : audit technique / semaine 4 (blocs prêts à adapter dans l'historique de la session de Claude Code)
-- [ ] **Arthur** — relire la faille 2 de `AI_AUDIT.md` (fuite de groupe, rédigée comme brouillon) et relancer `python scripts/audit_checks.py --quick` pour vérifier les chiffres
-- [ ] **Azel** — vérifier la faille 1 (le scorer `Commercial recall` est déjà dans le notebook : passer le statut à « Fixed ») et indiquer le module de l'entrée 1
-- [ ] **Azel** — déclarer l'usage de l'IA pour `Experiments.ipynb` et la section 4 du rapport (aujourd'hui non déclaré : risque −4 pts)
-- [ ] **Thomas** — 1 entrée `PROMPT_LOG` + 1 faille `AI_AUDIT`
-- [ ] **Vladimir** — 1 entrée `PROMPT_LOG` + 1 faille `AI_AUDIT`
-- [ ] Failles disponibles à attribuer (déjà trouvées, à rédiger) : la semaine 3 analysait une forêt `max_depth=None` au lieu du modèle final (conclusion fausse sur le rappel `Commercial`) ; le commit `0628ba6` a effacé le §2.1 du rapport ; robustas mélangés aux arabicas ; score de test dépendant de la graine (0,634 = un seul tirage parmi 0,60–0,65)
-- [ ] `CONTRIBUTIONS.md` : matrice des 4 modules (1 responsable chacun), tableau des entrées par étudiant, `LainD` = Arthur, décrire le commit « minor work changes »
+- [x] **Arthur** — `PROMPT_LOG.md` entrée 2 (retrait des robustas partout, 9 déc.) + lignes « Other AI-assisted content » (semaine 4, corrections du rapport, app, gouvernance)
+- [x] **Arthur** — faille 2 vérifiée (`audit_checks.py --quick`) + mise à jour après le retrait des robustas
+- [x] **Azel** — module rempli pour l'entrée 1 ; faille 1 « Fixed »
+- [ ] **Azel** — vérifier et compléter la ligne « Experiments.ipynb / section 4 » ajoutée dans « Other AI-assisted content » de `PROMPT_LOG.md`
+- [x] **Thomas** — entrée 3 + faille 3 (modules remplis)
+- [ ] **Vladimir** — faille 4 (déjà rédigée, « trouvée par Arthur, vérifiée et rédigée par Vladimir ») : **relancer la vérification** (`Experiments.ipynb` §7 et §10, `Final_Analysis.ipynb` §0 et §5), contrôler chaque chiffre, retirer l'avertissement « Status of this entry »
+- [ ] **Vladimir** — entrée 4 de `PROMPT_LOG.md` : la faire **lui-même** (tâche décrite dans l'entrée : rédiger D4 et B3 avec l'IA, prompt brut puis contraint, vérification des chiffres). On ne peut pas l'écrire à sa place : une entrée décrit des prompts réellement écrits par l'auteur
+- [x] `CONTRIBUTIONS.md` : 4 modules (1 Vladimir données, 2 Azel modèles, 3 Arthur analyse d'erreurs, 4 Thomas outil + marché), sections du rapport par module, colonne « Built by » honnête → **à valider en équipe**
 
 ## 3. Code et données (avant le rendu)
 
-- [ ] Décider : retirer les 28 robustas du modèle final, ou seulement le signaler dans le rapport (recommandé au minimum : le signaler)
-- [ ] Réexécuter `Classification.ipynb` (ses sorties contiennent encore les chemins de la machine d'Azel et Python 3.14)
-- [ ] Fixer la version de Python (ex. `.python-version` avec 3.12) et la mentionner dans le README
-- [ ] Fixer la version du dataset Kaggle dans `Classification.ipynb` (ou ne plus retélécharger : les CSV sont dans git)
-- [ ] Mettre à jour `CLAUDE.md` (semaine 3 et 4 faites, nouveaux fichiers, `ai_governance/` existe)
+- [x] Robustas : **retirés partout** (9 déc.) dans `Classification.ipynb`, même découpage (1047 train / 262 test) ; les 4 notebooks réexécutés ; rapport (chiffres, tableaux), `FICHES_REDACTION.md`, `AI_AUDIT.md` (failles 1–2), `CLAUDE.md` et l'app mis à jour. Modèle final inchangé (`max_depth=10`) : CV imbriquée 0,527 ± 0,052, test 0,621 → **le dire dans D4 et la Discussion** (le test a été réévalué une fois sur les mêmes lots moins 6 robustas)
+- [x] Réexécuter `Classification.ipynb` (ses sorties contiennent encore les chemins de la machine d'Azel et Python 3.14)
+- [x] Fixer la version de Python (`.python-version` avec 3.12) et la mentionner dans le README
+- [x] Fixer la version du dataset Kaggle dans `Classification.ipynb` (ou ne plus retélécharger : les CSV sont dans git)
+- [x] Mettre à jour `CLAUDE.md` (semaine 3 et 4 faites, nouveaux fichiers, `ai_governance/` existe)
 - [x] Commit sur la branche `feat/week_4` et push
-- [ ] Ouvrir la pull request `feat/week_4` → `main` et la faire relire (fichiers nouveaux : `app/`, `scripts/`, `dataset/external/`, `docs/AUDIT_ET_PISTES.md`, `notebooks/Final_Analysis.ipynb`, `report/rapport_human.tex`, `report/FICHES_REDACTION.md`, nouvelles figures, `TODO.md`)
+- [x] (PR #6 mergée le 7 déc.) Ouvrir la pull request `feat/week_4` → `main` et la faire relire (fichiers nouveaux : `app/`, `scripts/`, `dataset/external/`, `docs/AUDIT_ET_PISTES.md`, `notebooks/Final_Analysis.ipynb`, `report/rapport_human.tex`, `report/FICHES_REDACTION.md`, nouvelles figures, `TODO.md`)
 
 ## 4. Soutenance (6 pts individuels : 3 min par personne)
 
@@ -88,12 +88,12 @@ Règles : 4–6 entrées dans `PROMPT_LOG.md` et ≥ 4 failles dans `AI_AUDIT.md
 
 Détails, liens vérifiés et pièges : `docs/AUDIT_ET_PISTES.md` section 12. Section du rapport prévue : « Going Further » (`[G1]`, `[G2]` dans `rapport_human.tex`).
 
-- [ ] Choisir le jeu (recommandation dans l'ordre) :
+- [x] (Thomas, 9 déc. : marché FAOSTAT + USDA au niveau pays, `Market_Context.ipynb`) Choisir le jeu (recommandation dans l'ordre) :
   1. jldbc (source d'origine) : retirer ou marquer les robustas, unité d'altitude, laboratoire de gradage, taille du lot (≈ 1 jour)
   2. CQI 2022–2023 (Kaggle `fatihb/coffee-quality-data-cqi`) comme **test temporel externe**, jamais en entraînement (2–3 jours)
   3. Climat pays-année CRU CY v4.09 + FAOSTAT pour Taiwan (1–2 jours)
-- [ ] Nouveau notebook d'extension, jointure documentée (table de correspondance des pays, année de récolte ou `grading_year − 1`)
-- [ ] Évaluer avec la CV groupée par producteur (code de `Final_Analysis.ipynb` section 8) et/ou le test temporel ; comparer avec et sans les nouvelles variables
+- [x] Nouveau notebook d'extension, jointure documentée (table de correspondance des pays, année de récolte ou `grading_year − 1`)
+- [x] ~~Évaluer avec et sans les nouvelles variables~~ : abandonné, les données marché ne sont pas des variables du modèle (une valeur par pays, déjà portée par le one-hot du pays)
 - [ ] Rédiger `[G1]`, `[G2]` ; nouvelle entrée `PROMPT_LOG` si l'IA est utilisée
 
 ## 7. Améliorations possibles (optionnel, niveau « industriel »)
