@@ -21,7 +21,7 @@ pip install -r requirements.txt
 | `notebooks/Final_Analysis.ipynb` | Week 4: error analysis, calibration, decision threshold, business view (which lots to taste first) |
 | `notebooks/Market_Context.ipynb` | Going further: market context. Do the countries with better CQI lots export more, or at a higher price? (FAOSTAT exports + USDA production) |
 | `scripts/get_market_data.py` | Rebuilds the two market extracts of `dataset/external/` from the FAOSTAT and USDA bulk files |
-| `app/app.py` | Demo app for roasters and coffee shops: score one lot or rank a list of lots |
+| `app/app.py` | Demo app for roasters and coffee shops: rank arabica lots to choose which samples to taste first (robusta lots are refused) |
 | `report/` | Report (NeurIPS 2026 LaTeX template) and the figures produced by the notebooks |
 | `ai_governance/` | Contributions, prompt log and AI audit |
 
