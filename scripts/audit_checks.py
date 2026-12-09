@@ -4,7 +4,7 @@ Run from the repository root:
     python scripts/audit_checks.py            # all checks (a few minutes)
     python scripts/audit_checks.py --quick    # without the model variants of section 8
 
-The robustness checks used in the report (shared producers, robusta lots, grouped and temporal
+The robustness checks used in the report (shared producers, grouped and temporal
 splits) are also in notebooks/Final_Analysis.ipynb, section 8. This script adds the other checks
 of the audit. Sections 4 and 8 are diagnostics: section 4 looks at the test set again (it does not
 change the final model), and section 8 uses a simple 5-fold CV, not a nested one, so its scores are
@@ -24,8 +24,7 @@ from sklearn.ensemble import (ExtraTreesClassifier, HistGradientBoostingClassifi
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score
-from sklearn.model_selection import (StratifiedGroupKFold, StratifiedKFold, cross_val_predict, cross_validate,
-                                     train_test_split)
+from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold, cross_val_predict, cross_validate
 from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler, TargetEncoder
 from imblearn.pipeline import Pipeline
 
@@ -104,9 +103,8 @@ def check_data_quality(df):
     lot_keys = zip(df["country_of_origin"], df["total_cup_points"].round(2), df["aroma"].round(2),
                    df["flavor"].round(2), df["aftertaste"].round(2))
     is_robusta = pd.Series([key in robusta_keys for key in lot_keys], index=df.index)
-    print(f"robusta lots: {is_robusta.sum()} {df.loc[is_robusta, 'country_of_origin'].value_counts().to_dict()}")
-    print(f"  classes: {df.loc[is_robusta, 'quality_class'].value_counts().to_dict()}, "
-          f"splits: {df.loc[is_robusta, 'split'].value_counts().to_dict()}")
+    # the 28 robusta lots are removed in Classification.ipynb: none should be left in the clean file
+    print(f"robusta lots left in coffee_clean.csv: {is_robusta.sum()} (expected 0)")
 
     us = df[df["country_of_origin"] == "United States"]
     print(f"'United States' lots ({len(us)}), regions: {us['region'].value_counts().to_dict()}")
@@ -255,9 +253,9 @@ def check_model_variants(df, X_train, y_train):
 if __name__ == "__main__":
     df = load()
     X, y = df[NUM_COLS + CAT_COLS], df["quality_class"]
-    # same split as the notebooks
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, stratify=y, random_state=42)
-    assert (df.loc[X_test.index, "split"] == "test").all()
+    # same split as the notebooks: the split column written by Classification.ipynb
+    is_train = df["split"] == "train"
+    X_train, X_test, y_train, y_test = X[is_train], X[~is_train], y[is_train], y[~is_train]
 
     check_labels(df)
     check_data_quality(df)

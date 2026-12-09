@@ -74,9 +74,9 @@ This dataset classify coffee lots in several ratings class, using the ratings of
 
 We can see that 3 of the 4 classes are above 80 points, only 5 points apart. To have significant results, our model need to be very good, as the boundaries between the 3 top classes are extremely close.
 
-The Kaggle dataset (version 1, licence CC0 public domain) is a copy of the CQI scrape of January 2018 published by \citet{jldbc2018} (MIT licence). It is well documented, but this does not mean the data is clean: some values are wrong (altitudes in feet, lots labelled with the wrong country) and 28 lots are robusta, not arabica (see the limits below).
+The Kaggle dataset (version 1, licence CC0 public domain) is a copy of the CQI scrape of January 2018 published by \citet{jldbc2018} (MIT licence). It is well documented, but this does not mean the data is clean: some values are wrong (altitudes in feet, lots labelled with the wrong country) and 28 lots are robusta, not arabica. Robusta is graded with another cupping form, so its points cannot be compared with the arabica points: we remove these 28 lots and work on the 1,309 arabica lots.
 
-\afaire{D4}{limites : taille, déséquilibre, biais de sélection CQI, valeurs fausses, pays mal étiquetés, présence de 28 robustas.}
+\afaire{D4}{limites : taille, déséquilibre, biais de sélection CQI, valeurs fausses, pays mal étiquetés, 28 robustas retirés (comment on les a trouvés : fichier robusta du scrape jldbc).}
 
 \section{Machine Learning Problem and Baseline}
 \label{sec:problem}
@@ -84,11 +84,11 @@ The Kaggle dataset (version 1, licence CC0 public domain) is a copy of the CQI s
 \subsection{Problem definition}
 \label{sec:definition}
 
-\textbf{Task and target.} It is a supervised multi-class classification problem. The target is \texttt{quality\_class}. \texttt{Presidential} contains only one lot, so a model cannot learn it: we merge it with \texttt{Exemplary}. We now have 3 classes: \texttt{Specialty (80-84)} with 1046 lots (78\,\%), \texttt{Commercial / Sub-Grade (<80)} with 185 lots (14\,\%) and \texttt{Exemplary (85+)} with 106 lots (8\,\%). The classes are very imbalanced: a model that always answers \texttt{Specialty} already gets 78\,\% accuracy.
+\textbf{Task and target.} It is a supervised multi-class classification problem. The target is \texttt{quality\_class}. \texttt{Presidential} contains only one lot, so a model cannot learn it: we merge it with \texttt{Exemplary}. We now have 3 classes: \texttt{Specialty (80-84)} with 1024 lots (78\,\%), \texttt{Commercial / Sub-Grade (<80)} with 179 lots (14\,\%) and \texttt{Exemplary (85+)} with 106 lots (8\,\%). The classes are very imbalanced: a model that always answers \texttt{Specialty} already gets 78\,\% accuracy.
 
 \textbf{Input features.} The target is computed from \texttt{total\_cup\_points}, which is the sum of the 10 sensory scores (we checked it: the difference is at most 0.03 points for 1333 of the 1337 lots). So we always remove \texttt{total\_cup\_points}, because it gives the answer directly (data leakage). We also do not use the sensory scores: with them, the model only has to add the scores, and they are not available to a buyer who has not tasted the coffee yet. We use the production data of each lot (Table~\ref{tab:features}). We remove \texttt{lot\_id} (an identifier), \texttt{farm\_name} and \texttt{producer} (too many different values for about 1300 lots).
 
-\textbf{Data cleaning.} Altitudes above 2800\,m (12 lots, probably in feet) and moisture values outside 5--15\,\% (31 lots) are typing errors: they become missing values. \texttt{harvest\_year} is free text (\texttt{"Sept 2009 - April 2010"}, \texttt{"TEST"}\ldots), so we keep the first year with 4 digits. Many columns have missing values (269 for the altitude, 270 for \texttt{color}\ldots). We do not delete these lots: in the training set, \texttt{Exemplary} lots have more missing values (\texttt{color} is missing for 40\,\% of them, against 19\,\% for \texttt{Specialty}), so a missing value is itself a signal. Section~\ref{sec:analysis} shows that this signal is mostly an artefact.
+\textbf{Data cleaning.} In the raw file, altitudes above 2800\,m (12 lots, probably in feet) and moisture values outside 5--15\,\% (31 lots) are typing errors: they become missing values. \texttt{harvest\_year} is free text (\texttt{"Sept 2009 - April 2010"}, \texttt{"TEST"}\ldots), so we keep the first year with 4 digits. Many columns have missing values (in the raw file, 269 for the altitude, 270 for \texttt{color}\ldots). We do not delete these lots: in the training set, \texttt{Exemplary} lots have more missing values (\texttt{color} is missing for 40\,\% of them, against 19\,\% for \texttt{Specialty}), so a missing value is itself a signal. Section~\ref{sec:analysis} shows that this signal is mostly an artefact.
 
 \begin{table}[h]
   \centering
@@ -106,7 +106,7 @@ The Kaggle dataset (version 1, licence CC0 public domain) is a copy of the CQI s
   \end{tabular}
 \end{table}
 
-\textbf{First observations only on the training set.} We can get some pretty important information studying the train set only. We can see that Altitude is a boundary between classes, as its median is different for every class (1250m for \texttt{Commercial}, 1350m for \texttt{Specialty} and 1630m for \texttt{Exemplary}). Moreover, the countries gives us also information as 54\,\% of the lots from Ethiopia are \texttt{Exemplary} for example.
+\textbf{First observations only on the training set.} We can get some pretty important information studying the train set only. We can see that Altitude is a boundary between classes, as its median is different for every class (1250m for \texttt{Commercial}, 1350m for \texttt{Specialty} and 1635m for \texttt{Exemplary}). Moreover, the countries gives us also information as 54\,\% of the lots from Ethiopia are \texttt{Exemplary} for example.
 
 \textbf{Outputs and scoring.} The model yields for each coffee lot a predicted class and a score for each class. Because of the class weights, these scores are not true probabilities (Section~\ref{sec:analysis}): we use them to rank the lots. As said before, the dataset is kind of unbalanced, so we do not evaluate the model on accuracy. We chose macro F1-score, which is the mean of the F1 of the 3 classes, with each class having the same weight. We also use a second metric which is the recall of the \texttt{Commercial} class, because we think that the worse thing for a buyer would be to buy a \texttt{Specialty} coffee that was in reality a \texttt{Commercial} one which was misclassified.
 We aim to find a model with an macro F1 of at least 0.55 in CV on the training set to test it on the test set.
@@ -126,7 +126,7 @@ We have 2 baselines.
 columns, missing values are replaced by the median, we add a column that says if the value was
 missing, then we scale the values. For text columns, missing values become an "Unknown" category,
 then we use one-hot encoding (categories with fewer than 10 lots are grouped, which is useful for
-region and its 356 values). This gives 72 features.
+region and its 343 values). This gives 71 features.
 \afaire{B3}{le découpage train/test, la CV à 5 plis stratifiée, et pourquoi il n'y a pas de fuite.}
 
 \begin{table}[h]
@@ -140,7 +140,7 @@ region and its 356 values). This gives 72 features.
     Model & F1 macro (CV) & Balanced acc. (CV) & \texttt{Commercial} recall (CV) & F1 macro (test) \\
     \midrule
     Dummy (most frequent) & 0.29 & 0.33 & 0.00 & 0.29 \\
-    Logistic regression (balanced) & 0.46 $\pm$ 0.03 & 0.60 $\pm$ 0.05 & 0.64 $\pm$ 0.05 & 0.52 \\
+    Logistic regression (balanced) & 0.44 $\pm$ 0.02 & 0.59 $\pm$ 0.05 & 0.59 $\pm$ 0.16 & 0.51 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -164,23 +164,23 @@ region and its 356 values). This gives 72 features.
     \toprule
     Model & Macro F1 & Balanced acc. & \texttt{Commercial} recall \\
     \midrule
-    Random forest + SMOTE & 0.544 $\pm$ 0.059 & 0.572 $\pm$ 0.071 & 0.51 $\pm$ 0.12 \\
-    Voting (hard) & 0.543 $\pm$ 0.042 & 0.571 $\pm$ 0.052 & 0.55 $\pm$ 0.11 \\
-    \textbf{Random forest} & \textbf{0.539 $\pm$ 0.050} & 0.571 $\pm$ 0.051 & 0.56 $\pm$ 0.12 \\
-    Voting (soft) & 0.539 $\pm$ 0.043 & 0.559 $\pm$ 0.054 & 0.50 $\pm$ 0.09 \\
-    Gradient boosting & 0.498 $\pm$ 0.016 & 0.509 $\pm$ 0.028 & 0.44 $\pm$ 0.05 \\
-    Bagging (decision trees) & 0.485 $\pm$ 0.036 & 0.456 $\pm$ 0.028 & 0.22 $\pm$ 0.06 \\
-    $k$-NN + SMOTE & 0.476 $\pm$ 0.034 & 0.578 $\pm$ 0.061 & 0.60 $\pm$ 0.13 \\
-    Decision tree & 0.468 $\pm$ 0.016 & 0.464 $\pm$ 0.009 & 0.30 $\pm$ 0.05 \\
-    SVM & 0.468 $\pm$ 0.027 & 0.552 $\pm$ 0.069 & 0.52 $\pm$ 0.15 \\
+    Voting (hard) & 0.542 $\pm$ 0.036 & 0.564 $\pm$ 0.039 & 0.48 $\pm$ 0.10 \\
+    Voting (soft) & 0.536 $\pm$ 0.019 & 0.548 $\pm$ 0.024 & 0.45 $\pm$ 0.09 \\
+    Random forest + SMOTE & 0.529 $\pm$ 0.033 & 0.543 $\pm$ 0.048 & 0.47 $\pm$ 0.10 \\
+    \textbf{Random forest} & \textbf{0.527 $\pm$ 0.052} & 0.550 $\pm$ 0.059 & 0.48 $\pm$ 0.13 \\
+    Gradient boosting & 0.522 $\pm$ 0.048 & 0.548 $\pm$ 0.041 & 0.46 $\pm$ 0.08 \\
+    SVM & 0.494 $\pm$ 0.017 & 0.558 $\pm$ 0.027 & 0.55 $\pm$ 0.13 \\
+    $k$-NN + SMOTE & 0.482 $\pm$ 0.039 & 0.582 $\pm$ 0.061 & 0.63 $\pm$ 0.09 \\
+    Bagging (decision trees) & 0.469 $\pm$ 0.032 & 0.444 $\pm$ 0.026 & 0.20 $\pm$ 0.08 \\
+    Logistic regression + SMOTE & 0.456 $\pm$ 0.021 & 0.588 $\pm$ 0.040 & 0.63 $\pm$ 0.15 \\
+    Decision tree & 0.455 $\pm$ 0.037 & 0.459 $\pm$ 0.037 & 0.34 $\pm$ 0.09 \\
+    Embedded (L1) + LR & 0.448 $\pm$ 0.022 & 0.579 $\pm$ 0.046 & 0.62 $\pm$ 0.14 \\
+    Logistic regression (tuned) & 0.446 $\pm$ 0.017 & 0.583 $\pm$ 0.046 & 0.60 $\pm$ 0.15 \\
     \midrule
-    Logistic regression (baseline) & 0.457 $\pm$ 0.028 & 0.602 $\pm$ 0.051 & 0.64 $\pm$ 0.05 \\
-    Filter + LR & 0.457 $\pm$ 0.039 & 0.609 $\pm$ 0.049 & 0.67 $\pm$ 0.06 \\
-    Logistic regression (tuned) & 0.455 $\pm$ 0.028 & 0.591 $\pm$ 0.027 & 0.62 $\pm$ 0.05 \\
-    Logistic regression + SMOTE & 0.455 $\pm$ 0.021 & 0.588 $\pm$ 0.039 & 0.66 $\pm$ 0.08 \\
-    Stacking & 0.454 $\pm$ 0.027 & 0.592 $\pm$ 0.049 & 0.66 $\pm$ 0.05 \\
-    Embedded (L1) + LR & 0.451 $\pm$ 0.033 & 0.593 $\pm$ 0.044 & 0.64 $\pm$ 0.07 \\
-    Wrapper (RFE) + LR & 0.433 $\pm$ 0.010 & 0.558 $\pm$ 0.047 & 0.64 $\pm$ 0.06 \\
+    Logistic regression (baseline) & 0.442 $\pm$ 0.020 & 0.585 $\pm$ 0.054 & 0.59 $\pm$ 0.16 \\
+    Filter + LR & 0.440 $\pm$ 0.021 & 0.575 $\pm$ 0.052 & 0.58 $\pm$ 0.16 \\
+    Stacking & 0.440 $\pm$ 0.020 & 0.606 $\pm$ 0.029 & 0.64 $\pm$ 0.12 \\
+    Wrapper (RFE) + LR & 0.429 $\pm$ 0.039 & 0.576 $\pm$ 0.066 & 0.62 $\pm$ 0.13 \\
     Dummy (most frequent) & 0.293 $\pm$ 0.000 & 0.333 $\pm$ 0.000 & 0.00 $\pm$ 0.00 \\
     \bottomrule
   \end{tabular}
@@ -250,16 +250,16 @@ region and its 356 values). This gives 72 features.
     \toprule
     Country & Commercial & Specialty & Exemplary & Lots & Error rate \\
     \midrule
+    Honduras & 0.11 & 0.87 & 0.03 & 38 & 0.11 \\
     Colombia & 0.04 & 0.91 & 0.05 & 149 & 0.11 \\
-    Honduras & 0.11 & 0.87 & 0.03 & 38 & 0.13 \\
-    Thailand & 0.10 & 0.87 & 0.03 & 30 & 0.17 \\
-    Taiwan & 0.12 & 0.85 & 0.03 & 60 & 0.20 \\
-    Brazil & 0.05 & 0.88 & 0.07 & 109 & 0.20 \\
+    Brazil & 0.05 & 0.88 & 0.07 & 109 & 0.18 \\
+    Taiwan & 0.12 & 0.85 & 0.03 & 60 & 0.22 \\
+    Thailand & 0.10 & 0.87 & 0.03 & 30 & 0.23 \\
     Costa Rica & 0.05 & 0.86 & 0.08 & 37 & 0.30 \\
-    Guatemala & 0.18 & 0.77 & 0.05 & 144 & 0.37 \\
-    Mexico & 0.30 & 0.69 & 0.01 & 198 & 0.51 \\
-    Ethiopia & 0.00 & 0.46 & 0.54 & 37 & 0.51 \\
-    United States (Hawaii) & 0.22 & 0.66 & 0.12 & 58 & 0.52 \\
+    Guatemala & 0.18 & 0.77 & 0.05 & 144 & 0.33 \\
+    Ethiopia & 0.00 & 0.46 & 0.54 & 37 & 0.46 \\
+    United States (Hawaii) & 0.22 & 0.66 & 0.12 & 58 & 0.48 \\
+    Mexico & 0.30 & 0.69 & 0.01 & 198 & 0.52 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -321,7 +321,7 @@ region and its 356 values). This gives 72 features.
 
 \afaire{X1}{mode d'échec principal du modèle (pays et altitude, pas le travail à la ferme).}
 
-\afaire{X2}{comportement sur de nouvelles données : dérive temporelle (validation 2016--2018), raccourci \texttt{color}, origines inconnues, biais de sélection, altitudes en pieds. Ajouter ici les résultats de l'audit (validation temporelle, doublons, producteurs partagés, robustas).}
+\afaire{X2}{comportement sur de nouvelles données : dérive temporelle (validation 2016--2018), raccourci \texttt{color}, origines inconnues, biais de sélection, altitudes en pieds. Ajouter ici les résultats de l'audit (validation temporelle, doublons, producteurs partagés ; les robustas sont retirés depuis \texttt{Classification.ipynb}).}
 
 \afaire{X3}{limites statistiques : petit test, écart-type des plis vs intervalle de confiance, hyperparamètres choisis sur le train.}
 

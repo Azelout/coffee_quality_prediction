@@ -53,27 +53,31 @@ Uncaught leakage caps the technical grade at 10/20.
 - **Features:** numeric `harvest_year, grading_year, altitude_mean_meters, moisture_percentage,
   category_one_defects, category_two_defects`; categorical `country_of_origin, region, variety,
   processing_method, color`. Dropped: `lot_id, total_cup_points, farm_name, producer`.
+- **Arabica only:** the 28 **robusta** lots (other cupping form) are removed in `Classification.ipynb`, found with
+  `dataset/external/robusta_data_cleaned.csv` (country + 4 cupping scores, used only to match). The split is made on all
+  1337 lots, then robustas are dropped from both sets → 1047 train / 262 test. `coffee_clean.csv` holds the 1309 arabica
+  lots; every notebook, the app and `scripts/audit_checks.py` read its `split` column (file order), not `train_test_split`.
 - **Cleaning choices:** altitude > 2800 m → NaN; moisture outside 5–15 % → NaN; `harvest_year`
   parsed to the first 4-digit year. Missingness is informative (more NaN in Exemplary), so the
   pipeline keeps missing indicators and an `"Unknown"` category rather than dropping rows.
 - **Preprocessing pipeline:** numeric → median imputation + indicator + `StandardScaler`;
   categorical → constant `"Unknown"` + `OneHotEncoder(handle_unknown="infrequent_if_exist", min_frequency=10)`.
 - **Baselines (week 2):** Dummy most-frequent (macro F1 ≈ 0.29) and
-  `LogisticRegression(class_weight="balanced")` (CV macro F1 ≈ 0.46 ± 0.03, test 0.52).
+  `LogisticRegression(class_weight="balanced")` (CV macro F1 0.442 ± 0.020, test 0.51; 0.46 / 0.52 before the robusta removal).
 - **Final model (week 3, `Experiments.ipynb`):** `RandomForestClassifier(n_estimators=300, max_depth=10,
   min_samples_leaf=1, class_weight="balanced", random_state=42)`, chosen by grid search after a 17-model comparison
-  with nested CV and a significance test. Nested CV macro F1 0.539 ± 0.050; test 0.63 (one seed; 0.61–0.62 over seeds).
+  with nested CV and a significance test. Nested CV macro F1 0.527 ± 0.052; test 0.621 (seed 42; 0.59–0.63 over 10 seeds, mean 0.61). Re-run once on
+  2026-12-09 after the robusta removal (same hyperparameters chosen; the test lots are the same minus 6 robustas).
   The test set has been used: **do not evaluate anything new on it.**
-- **Robustness (week 4, `Final_Analysis.ipynb` §8):** CV grouped by producer ≈ 0.53; temporal test (train ≤ 2015,
-  test 2016–2018) ≈ 0.39 — the main limit. 28 lots are **robusta** (other cupping form), found with
-  `dataset/external/robusta_data_cleaned.csv`; they are flagged, not yet removed from the model.
+- **Robustness (week 4, `Final_Analysis.ipynb` §8):** CV grouped by producer 0.533 (stratified 0.544); grouped test set
+  0.575; temporal test (train ≤ 2015, test 2016–2018) ≈ 0.39 — the main limit.
   New experiments should use grouped CV (`StratifiedGroupKFold`, groups = producer, else farm, else lot).
 
 ## Repository layout
 
 ```
 dataset/        coffee_production_lots.csv + coffee_sensory_evaluations.csv (raw, join on lot_id)
-                coffee_clean.csv (written by Classification.ipynb; contains the train/test `split` column)
+                coffee_clean.csv (written by Classification.ipynb; 1309 arabica lots + the train/test `split` column)
 dataset/external/  robusta_data_cleaned.csv (jldbc, finds the 28 robusta lots)
                 faostat_coffee_green_exports.csv, usda_psd_coffee_production.csv (market extracts)
                 README.md lists source, licence and use of each file
@@ -81,7 +85,8 @@ notebooks/      Classification.ipynb   week 2 — EDA, cleaning, preprocessing, 
                 Experiments.ipynb      week 3 — model comparison, nested CV, final model, test set
                 Final_Analysis.ipynb   week 4 — error analysis, calibration, business view, robustness
                 Market_Context.ipynb   going further — country quality vs FAOSTAT exports / USDA arabica share
-app/app.py      Streamlit demo (score one lot / rank a list); retrains the final model at startup
+app/app.py      Streamlit screening tool: tasting priority + rank (top %), no predicted class; refuses robusta;
+                retrains the final model at startup
 scripts/        audit_checks.py (technical audit), get_market_data.py (rebuilds the market extracts)
 report/         neurips_2026_human.tex (working report), rapport_human.tex (skeleton), neurips_2026.tex
                 (old AI draft, reference only), figures/ (PDF figures written by the notebooks)

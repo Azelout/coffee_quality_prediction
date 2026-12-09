@@ -294,7 +294,6 @@ LOT-0292,2012.0,2012,1300.0,11.0,0,4,Mexico,"La Concordia, Chiapas",Pacas,Natura
 LOT-0293,2010.0,2010,,10.0,0,3,Ethiopia,Sidamo,,,,Specialty (80-84),train
 LOT-0294,2011.0,2011,,,0,0,Thailand,,,,,Specialty (80-84),train
 LOT-0295,2013.0,2013,1310.6,11.0,0,3,Guatemala,Oriente,Bourbon,Washed / Wet,Green,Specialty (80-84),test
-LOT-0296,2013.0,2014,1488.0,12.0,0,2,Uganda,Sheema South Western,,,Green,Specialty (80-84),test
 LOT-0297,2017.0,2017,442.0,11.0,0,1,Colombia,Huila,Caturra,Washed / Wet,Green,Specialty (80-84),test
 LOT-0298,2016.0,2017,750.0,,0,0,Taiwan,"台南市東山區 (Dongshan Dist., Tainan City)",Typica,Natural / Dry,Green,Specialty (80-84),test
 LOT-0299,2016.0,2017,,,1,4,Colombia,Huila,,Washed / Wet,Green,Specialty (80-84),train
@@ -374,7 +373,6 @@ LOT-0372,2010.0,2010,1600.0,,0,0,Indonesia,Bondowoso,,,,Specialty (80-84),train
 LOT-0373,,2011,,,0,0,United States (Hawaii),,,,,Specialty (80-84),train
 LOT-0374,2012.0,2012,1402.1,,3,12,Guatemala,Oriente,Bourbon,Washed / Wet,Green,Specialty (80-84),train
 LOT-0375,2012.0,2012,1775.0,11.0,0,0,Colombia,Huila,Caturra,Washed / Wet,Green,Specialty (80-84),test
-LOT-0376,2017.0,2017,,,0,2,India,Chikmagalur Karnataka Indua,,Washed / Wet,,Specialty (80-84),train
 LOT-0377,2013.0,2014,1400.0,10.0,0,0,Guatemala,Atitlan,Caturra,Washed / Wet,Green,Specialty (80-84),train
 LOT-0378,2016.0,2017,1850.0,9.0,0,4,Costa Rica,Tarrazu,Caturra,Washed / Wet,Blue-Green,Specialty (80-84),test
 LOT-0379,2016.0,2017,442.0,11.0,0,2,Colombia,Huila,Caturra,Washed / Wet,Green,Specialty (80-84),train
@@ -439,7 +437,6 @@ LOT-0437,2011.0,2011,1700.0,8.0,0,0,Colombia,Huila,,,,Specialty (80-84),train
 LOT-0438,2012.0,2012,1775.0,11.0,0,0,Colombia,La Plata,Caturra,Washed / Wet,Green,Specialty (80-84),train
 LOT-0439,2010.0,2011,1800.0,,0,1,Colombia,Cundinamarca,,,,Specialty (80-84),train
 LOT-0440,2012.0,2012,1200.0,11.0,0,1,Brazil,Grama Valley,Yellow Bourbon,Semi-washed / Semi-pulped,Blue-Green,Specialty (80-84),train
-LOT-0441,2015.0,2015,1000.0,,0,0,India,Chikmagalur,,,Green,Specialty (80-84),train
 LOT-0442,2013.0,2013,1750.0,11.0,0,1,Colombia,Huila,Caturra,Washed / Wet,Green,Specialty (80-84),train
 LOT-0443,2014.0,2014,1500.0,10.0,0,1,Guatemala,Antigua,Caturra,Washed / Wet,Green,Specialty (80-84),train
 LOT-0444,2015.0,2016,1200.0,11.0,0,0,China,Yunnan,Catimor,Washed / Wet,Green,Specialty (80-84),train
@@ -518,7 +515,6 @@ LOT-0516,2011.0,2011,,,0,0,Thailand,,,,,Specialty (80-84),train
 LOT-0517,2013.0,2014,853.4,,0,0,United States (Puerto Rico),Yauco Region,Other,Washed / Wet,Blue-Green,Specialty (80-84),train
 LOT-0518,2013.0,2014,1800.0,12.0,0,0,Uganda,Kapchorwa,Sl14,Washed / Wet,Green,Specialty (80-84),train
 LOT-0519,2014.0,2014,1200.0,8.0,0,0,Taiwan,嘉義阿里山,Typica,Washed / Wet,Green,Specialty (80-84),train
-LOT-0520,2013.0,2014,1250.0,12.0,0,3,Uganda,Luwero Central Region,,,Green,Specialty (80-84),train
 LOT-0521,,2011,,,0,1,United States (Hawaii),,,,,Specialty (80-84),train
 LOT-0522,2011.0,2011,1775.0,12.0,0,0,Colombia,La Plata,Caturra,Washed / Wet,Blue-Green,Specialty (80-84),train
 LOT-0523,2012.0,2012,1625.0,,0,4,Colombia,Huila,Caturra,Washed / Wet,Green,Specialty (80-84),train
@@ -535,7 +531,6 @@ LOT-0533,2012.0,2012,1775.0,11.0,1,2,Colombia,Huila,Caturra,Washed / Wet,Green,S
 LOT-0534,2013.0,2013,1000.0,,0,2,Colombia,Pitalito,Caturra,Natural / Dry,Green,Specialty (80-84),train
 LOT-0535,2013.0,2013,1000.0,11.0,0,1,Colombia,Pitalito,Caturra,Natural / Dry,Green,Specialty (80-84),train
 LOT-0536,,2010,,,0,0,Thailand,,,,,Specialty (80-84),train
-LOT-0537,2013.0,2014,1212.0,12.0,0,7,Uganda,Central,,,Green,Specialty (80-84),train
 LOT-0538,2009.0,2010,,7.0,0,0,Nicaragua,Matagalpa,Caturra,,,Specialty (80-84),train
 LOT-0539,2012.0,2012,1400.0,14.0,1,4,Mexico,La Cumbre,Typica,Washed / Wet,Green,Specialty (80-84),train
 LOT-0540,2014.0,2014,1500.0,10.0,0,1,Guatemala,Antigua,Bourbon,Washed / Wet,Green,Specialty (80-84),train
@@ -611,7 +606,6 @@ LOT-0609,2012.0,2012,1200.0,12.0,1,4,Mexico,Atoyac De Alvarez,Typica,Natural / D
 LOT-0610,,2010,,,0,2,United States (Hawaii),Kona,,,,Specialty (80-84),train
 LOT-0611,2012.0,2012,1775.0,11.0,0,3,Colombia,Huila,Caturra,Washed / Wet,Green,Specialty (80-84),train
 LOT-0612,2012.0,2012,,12.0,0,0,United States (Hawaii),Kona,Hawaiian Kona,Washed / Wet,Green,Specialty (80-84),test
-LOT-0613,2012.0,2012,,,0,0,India,Chikmagalur,,,Green,Specialty (80-84),train
 LOT-0614,2014.0,2015,,12.0,0,9,Brazil,Monte Carmelo,Catuai,Natural / Dry,,Specialty (80-84),train
 LOT-0615,2016.0,2016,934.0,11.0,0,3,Brazil,South Of Minas,Bourbon,Natural / Dry,Blue-Green,Specialty (80-84),train
 LOT-0616,2015.0,2016,1300.0,13.0,0,0,Laos,"Paksong,Laos",Catimor,Washed / Wet,Blue-Green,Specialty (80-84),train
@@ -639,7 +633,6 @@ LOT-0637,2012.0,2012,,12.0,0,0,Thailand,Thailand,Other,Washed / Wet,Blue-Green,S
 LOT-0638,2015.0,2015,,,0,0,Brazil,South Of Minas,Yellow Bourbon,Natural / Dry,Green,Specialty (80-84),train
 LOT-0639,2014.0,2014,1296.0,11.0,0,0,Mexico,La Yerba,Typica,Natural / Dry,Green,Specialty (80-84),train
 LOT-0640,2012.0,2012,1750.0,11.0,0,3,Colombia,Huila,Caturra,Washed / Wet,,Specialty (80-84),train
-LOT-0641,2014.0,2014,750.0,,0,0,India,Chikmagalur,,,Green,Specialty (80-84),train
 LOT-0642,2014.0,2015,1450.0,12.0,0,1,Thailand,Chiangrai,Caturra,Washed / Wet,Blue-Green,Specialty (80-84),train
 LOT-0643,2016.0,2015,,,1,2,Brazil,Campos Altos - Cerrado,,,Green,Specialty (80-84),train
 LOT-0644,2012.0,2012,1775.0,11.0,2,2,Colombia,Huila,Caturra,Washed / Wet,Green,Specialty (80-84),test
@@ -677,8 +670,6 @@ LOT-0675,2012.0,2012,1100.0,12.0,0,5,Mexico,Zapotitlan De Mendez,Typica,Washed /
 LOT-0676,2012.0,2012,1650.0,11.0,0,2,Mexico,La Concordia,Typica,Semi-washed / Semi-pulped,,Specialty (80-84),test
 LOT-0677,2012.0,2012,,12.0,2,3,United States (Hawaii),Kona,Hawaiian Kona,Washed / Wet,Green,Specialty (80-84),train
 LOT-0678,,2010,1600.0,,1,14,Guatemala,Huehuetenango,,,,Specialty (80-84),test
-LOT-0679,2015.0,2016,1000.0,9.0,0,0,India,Chikmagalur Karnataka,Other,Washed / Wet,Green,Specialty (80-84),train
-LOT-0680,2017.0,2017,,10.0,0,0,India,Chikmagalur Karnataka India,,Washed / Wet,Blue-Green,Specialty (80-84),train
 LOT-0681,2017.0,2017,1250.0,11.0,0,5,Indonesia,Bali,Other,Washed / Wet,Green,Specialty (80-84),test
 LOT-0682,2014.0,2015,800.0,12.0,0,0,Thailand,Thailand,,Washed / Wet,Green,Specialty (80-84),train
 LOT-0683,2012.0,2012,1775.0,11.0,1,3,Colombia,Huila,Caturra,Washed / Wet,Green,Specialty (80-84),train
@@ -710,7 +701,6 @@ LOT-0708,2012.0,2012,,11.0,0,2,Brazil,South Of Minas,Arusha,Natural / Dry,Blue-G
 LOT-0709,2011.0,2011,1750.0,,0,2,Colombia,Huila,Caturra,Washed / Wet,Green,Specialty (80-84),train
 LOT-0710,2011.0,2011,1750.0,,0,1,Colombia,Huila,,,,Specialty (80-84),test
 LOT-0711,2012.0,2012,442.0,,0,2,Colombia,Huila,Caturra,Natural / Dry,,Specialty (80-84),train
-LOT-0712,2014.0,2014,1100.0,12.0,0,6,Uganda,Western,,,Green,Specialty (80-84),train
 LOT-0713,2015.0,2015,,,0,0,Brazil,South Of Minas,Yellow Bourbon,Natural / Dry,Green,Specialty (80-84),test
 LOT-0714,2015.0,2015,2285.0,13.0,0,7,Tanzania,Arusha Meru,Ruiru 11,Washed / Wet,Green,Specialty (80-84),train
 LOT-0715,2013.0,2014,1400.0,10.0,0,0,Guatemala,Atitlan,Caturra,Washed / Wet,Green,Specialty (80-84),train
@@ -868,7 +858,6 @@ LOT-0866,2012.0,2013,,,1,1,United States (Hawaii),Kona,Hawaiian Kona,Natural / D
 LOT-0867,,2010,,,3,12,United States (Hawaii),Kona,,,,Specialty (80-84),train
 LOT-0868,2011.0,2011,1700.0,5.0,0,0,Colombia,Huila,,,,Specialty (80-84),train
 LOT-0869,2011.0,2011,925.0,,0,2,Brazil,Cerrado,Mundo Novo,,,Specialty (80-84),train
-LOT-0870,2014.0,2014,1095.0,12.0,0,1,Uganda,Iganga Namadrope Eastern,,,Green,Specialty (80-84),train
 LOT-0871,2014.0,2015,1040.0,12.0,0,0,Vietnam,Vietnam,Caturra,Washed / Wet,Blue-Green,Specialty (80-84),train
 LOT-0872,2017.0,2017,1700.0,11.0,0,1,Guatemala,San Marcos,Bourbon,Washed / Wet,Green,Specialty (80-84),train
 LOT-0873,2012.0,2012,1250.0,13.0,0,23,Mexico,Tepictla,Mundo Novo,Washed / Wet,Green,Specialty (80-84),train
@@ -920,8 +909,6 @@ LOT-0918,2015.0,2015,,12.0,0,1,Costa Rica,Turrialba,Caturra,Washed / Wet,Green,S
 LOT-0919,2014.0,2014,850.0,,0,0,Taiwan,Natou County,Typica,Semi-washed / Semi-pulped,,Specialty (80-84),train
 LOT-0920,2014.0,2014,1100.0,13.0,0,0,Malawi,Mzuzu,Gesha,Washed / Wet,Green,Specialty (80-84),train
 LOT-0921,2014.0,2014,1800.0,12.0,0,5,Tanzania,"Oldeani , Mongola",Other,Washed / Wet,Green,Specialty (80-84),train
-LOT-0922,2014.0,2014,750.0,,0,1,India,Chikmagalur,,,Green,Specialty (80-84),test
-LOT-0923,2015.0,2016,1000.0,11.0,0,0,India,Chikmagalur Karnataka,Other,Natural / Dry,Green,Specialty (80-84),train
 LOT-0924,2013.0,2014,825.0,11.0,0,0,Haiti,"Dondon, Haiti",Blue Mountain,Washed / Wet,Blue-Green,Specialty (80-84),test
 LOT-0925,2012.0,2012,1400.0,12.0,0,0,Indonesia,Ijen,Other,Washed / Wet,Green,Specialty (80-84),train
 LOT-0926,2014.0,2014,1200.0,,1,1,Brazil,Sul De Minas,Yellow Bourbon,Semi-washed / Semi-pulped,Green,Specialty (80-84),test
@@ -929,8 +916,6 @@ LOT-0927,2014.0,2014,900.0,11.0,0,0,Taiwan,Natou County,Typica,Washed / Wet,Blue
 LOT-0928,2014.0,2014,1219.2,12.0,0,0,Guatemala,Oriente,Other,Washed / Wet,Green,Specialty (80-84),train
 LOT-0929,2013.0,2013,600.0,11.0,0,0,Taiwan,Taichung Xinshe 台中市新社區,Typica,Other,Green,Specialty (80-84),test
 LOT-0930,2013.0,2013,1150.0,13.0,0,2,Mexico,"La Concordia, Chiapas",Typica,Washed / Wet,Green,Specialty (80-84),train
-LOT-0931,2014.0,2014,1488.0,12.0,0,2,Uganda,South Western,,,Green,Specialty (80-84),test
-LOT-0932,2013.0,2014,1367.0,11.0,0,7,Uganda,Eastern,,,Green,Specialty (80-84),train
 LOT-0933,2015.0,2015,,12.0,0,2,Taiwan,古坑鄉荷包村尖山坑60號,Typica,Natural / Dry,Green,Specialty (80-84),train
 LOT-0934,2015.0,2015,1219.2,,0,4,Myanmar,Ywar Ngan Township,Catuai,Washed / Wet,Green,Specialty (80-84),test
 LOT-0935,2014.0,2015,1200.0,12.0,1,2,Costa Rica,Occidental,Caturra,Washed / Wet,Green,Specialty (80-84),test
@@ -963,7 +948,6 @@ LOT-0961,2012.0,2012,1100.0,13.0,0,1,Mexico,"Coatepec, Coatepec",Typica,Washed /
 LOT-0962,2011.0,2011,1750.0,11.0,0,0,Colombia,Huila,Caturra,Natural / Dry,Green,Specialty (80-84),train
 LOT-0963,2010.0,2011,1880.0,,0,2,Colombia,Cauca,,,,Specialty (80-84),train
 LOT-0964,,2010,,,0,10,United States (Hawaii),Kona,Peaberry,,,Specialty (80-84),train
-LOT-0965,2015.0,2015,1000.0,,0,0,India,Chikmagalur,,,Green,Specialty (80-84),train
 LOT-0966,2016.0,2016,1371.6,10.0,0,0,Guatemala,San Marcos,Catuai,Washed / Wet,Green,Specialty (80-84),train
 LOT-0967,2016.0,2016,,,0,0,Colombia,Huila,Caturra,Washed / Wet,,Specialty (80-84),train
 LOT-0968,2015.0,2015,1350.0,9.0,0,4,Honduras,Marcala,Catuai,Washed / Wet,Green,Specialty (80-84),train
@@ -986,7 +970,6 @@ LOT-0984,2015.0,2015,1400.0,12.0,0,1,Honduras,Marcala,Catuai,Washed / Wet,Green,
 LOT-0985,2014.0,2015,1700.0,9.0,0,2,Guatemala,Huehuetenango,Pacamara,Washed / Wet,Blue-Green,Specialty (80-84),test
 LOT-0986,2014.0,2014,1700.0,13.0,0,5,Tanzania,Karatu Ngorogoro,Other,Washed / Wet,Green,Specialty (80-84),test
 LOT-0987,2013.0,2013,650.0,11.0,0,0,Taiwan,Nantou,Typica,Semi-washed / Semi-pulped,Green,Specialty (80-84),train
-LOT-0988,2013.0,2013,750.0,13.0,0,0,India,Chikmagalur,,Natural / Dry,Blue-Green,Specialty (80-84),train
 LOT-0989,2014.0,2014,1300.0,11.0,0,3,Costa Rica,Central Valley,Catuai,Washed / Wet,Green,Specialty (80-84),test
 LOT-0990,2013.0,2014,,11.0,0,3,Brazil,Monte Carmelo,Catuai,Natural / Dry,Green,Specialty (80-84),test
 LOT-0991,2012.0,2012,1450.0,12.0,0,4,Guatemala,Oriente,Caturra,Washed / Wet,Green,Specialty (80-84),train
@@ -1046,7 +1029,6 @@ LOT-1044,2014.0,2014,1100.0,10.0,0,0,Brazil,South Of Minas,Bourbon,Natural / Dry
 LOT-1045,2014.0,2014,550.0,9.0,0,0,Taiwan,台中新社,Typica,Washed / Wet,Green,Specialty (80-84),train
 LOT-1046,2014.0,2014,1200.0,12.0,0,8,Brazil,Mantiqueira De Minas,Yellow Bourbon,Natural / Dry,Green,Specialty (80-84),train
 LOT-1047,2014.0,2014,1700.0,12.0,0,0,Tanzania,"Manyara, Karatu",Other,Washed / Wet,Green,Specialty (80-84),train
-LOT-1048,2013.0,2014,1600.0,12.0,0,1,Uganda,Western,,,Green,Specialty (80-84),train
 LOT-1049,2016.0,2017,1300.0,,0,0,Laos,"Paksong,Laos",Catimor,Washed / Wet,Green,Specialty (80-84),test
 LOT-1050,2012.0,2012,1210.0,13.0,0,7,Mexico,Motozintla,Catuai,Semi-washed / Semi-pulped,Green,Specialty (80-84),train
 LOT-1051,2010.0,2011,1800.0,,0,1,Colombia,Huila,,,,Specialty (80-84),train
@@ -1082,7 +1064,6 @@ LOT-1080,2014.0,2015,1400.0,12.0,0,1,Tanzania,Arusha,Other,Washed / Wet,Blue-Gre
 LOT-1081,2016.0,2016,,11.0,0,0,Nicaragua,Nueva Segovia,,,Green,Specialty (80-84),train
 LOT-1082,2016.0,2016,,11.0,0,7,Brazil,Monte Carmelo,,,Green,Specialty (80-84),train
 LOT-1083,2014.0,2014,1400.0,11.0,0,5,Honduras,Occidental,Caturra,Washed / Wet,Green,Specialty (80-84),train
-LOT-1084,2013.0,2014,1745.0,12.0,0,2,Uganda,Western,,,Green,Specialty (80-84),test
 LOT-1085,,2011,,,0,2,Colombia,,,,,Specialty (80-84),train
 LOT-1086,2014.0,2014,1200.0,,0,3,Brazil,South Of Minas,Bourbon,Semi-washed / Semi-pulped,Green,Specialty (80-84),train
 LOT-1087,2014.0,2014,1383.8,11.0,0,5,Guatemala,Huehuetenango,Bourbon,Natural / Dry,Green,Specialty (80-84),test
@@ -1093,7 +1074,6 @@ LOT-1091,2017.0,2017,1500.0,10.0,0,4,Guatemala,Santa Rosa,Caturra,Washed / Wet,G
 LOT-1092,2017.0,2017,1650.0,11.0,0,5,Honduras,Ocotepeque,Catuai,Washed / Wet,Green,Specialty (80-84),train
 LOT-1093,2017.0,2017,,,0,0,Taiwan,Taiwan,Other,Natural / Dry,Blue-Green,Specialty (80-84),train
 LOT-1094,2015.0,2015,,,0,2,Myanmar,Pyin Oo Lwin,Other,Washed / Wet,Green,Specialty (80-84),train
-LOT-1095,2013.0,2014,1200.0,12.0,0,1,Uganda,Southern,,,Green,Specialty (80-84),train
 LOT-1096,2014.0,2014,1219.2,11.0,0,3,Guatemala,Oriente,Other,Washed / Wet,Green,Specialty (80-84),train
 LOT-1097,2013.0,2014,1250.0,10.0,0,10,Brazil,Mantiqueira De Minas,Yellow Bourbon,Semi-washed / Semi-pulped,,Specialty (80-84),train
 LOT-1098,2012.0,2012,1450.0,15.0,0,1,Mexico,Zaragoza Itundujia,Typica,Washed / Wet,,Specialty (80-84),train
@@ -1124,8 +1104,6 @@ LOT-1122,2014.0,2015,,,0,1,Myanmar,Ywar Ngan,Catuai,Natural / Dry,Green,Specialt
 LOT-1123,2015.0,2015,900.0,11.0,0,2,Nicaragua,Matagalpa,Caturra,Washed / Wet,Green,Specialty (80-84),train
 LOT-1124,2012.0,2014,,10.0,0,0,Colombia,,Typica,Washed / Wet,Green,Specialty (80-84),train
 LOT-1125,2014.0,2014,,12.0,4,13,United States (Hawaii),Kona,Hawaiian Kona,Natural / Dry,Green,Specialty (80-84),test
-LOT-1126,2014.0,2014,750.0,,0,1,India,Chikmagalur,,,Blue-Green,Specialty (80-84),test
-LOT-1127,2013.0,2013,750.0,,0,0,India,Chikmagalur,,Natural / Dry,Green,Specialty (80-84),train
 LOT-1128,2012.0,2012,1000.0,12.0,0,12,Mexico,Veracruz,Bourbon,Washed / Wet,Green,Specialty (80-84),train
 LOT-1129,2012.0,2012,1310.6,11.0,0,5,Guatemala,Oriente,Bourbon,Washed / Wet,Green,Specialty (80-84),test
 LOT-1130,2017.0,2017,1550.0,,0,2,Vietnam,Dala,Catimor,Other,,Specialty (80-84),train
@@ -1202,7 +1180,6 @@ LOT-1200,2013.0,2014,1200.0,,0,3,Colombia,Pereira,Caturra,Washed / Wet,Green,Com
 LOT-1201,2016.0,2017,200.0,13.0,1,2,Cote d'Ivoire,Cnra Station Of Divo,,Washed / Wet,Blue-Green,Commercial / Sub-Grade (<80),test
 LOT-1202,2012.0,2012,750.0,14.0,0,19,Mexico,Zentla,Typica,Washed / Wet,Green,Commercial / Sub-Grade (<80),train
 LOT-1203,2012.0,2012,950.0,14.0,0,23,Mexico,Zentla,Typica,Washed / Wet,,Commercial / Sub-Grade (<80),test
-LOT-1204,2012.0,2012,,,0,0,United States,Chikmagalur,Arusha,Natural / Dry,Green,Commercial / Sub-Grade (<80),train
 LOT-1205,2012.0,2012,,11.0,0,6,Guatemala,Oriente,Bourbon,Washed / Wet,Green,Commercial / Sub-Grade (<80),test
 LOT-1206,2014.0,2014,850.0,11.0,0,0,Taiwan,Natou County,Typica,Washed / Wet,Blue-Green,Commercial / Sub-Grade (<80),train
 LOT-1207,2012.0,2012,1000.0,13.0,0,10,Mexico,Veracruz,Bourbon,Washed / Wet,Green,Commercial / Sub-Grade (<80),test
@@ -1229,7 +1206,6 @@ LOT-1227,2012.0,2012,1550.0,14.0,3,17,Mexico,Zaragoza Itundujia,Typica,Semi-wash
 LOT-1228,2012.0,2012,1400.0,,0,0,Mexico,Zaragoza Itundujia,Typica,Washed / Wet,,Commercial / Sub-Grade (<80),train
 LOT-1229,2013.0,2013,1300.0,12.0,0,8,Mexico,"La Concordia, Chiapas",Typica,Washed / Wet,Green,Commercial / Sub-Grade (<80),train
 LOT-1230,2016.0,2017,1100.0,10.0,0,4,Nicaragua,Jalapa,Caturra,Other,Green,Commercial / Sub-Grade (<80),train
-LOT-1231,2016.0,2016,,,0,1,Ecuador,"San Juan, Playas",,,Blue-Green,Commercial / Sub-Grade (<80),train
 LOT-1232,2013.0,2014,,12.0,5,8,United States (Hawaii),Kona,,Natural / Dry,Green,Commercial / Sub-Grade (<80),train
 LOT-1233,2013.0,2013,1310.6,12.0,1,8,Guatemala,Oriente,Bourbon,Washed / Wet,Green,Commercial / Sub-Grade (<80),train
 LOT-1234,2012.0,2012,1320.0,14.0,0,0,Mexico,Veracruz,Typica,Washed / Wet,Green,Commercial / Sub-Grade (<80),train
@@ -1258,7 +1234,6 @@ LOT-1256,2012.0,2012,,11.0,4,31,United States (Hawaii),Kona,Hawaiian Kona,Natura
 LOT-1257,2014.0,2015,,11.0,2,8,United States (Hawaii),Kona,Hawaiian Kona,Natural / Dry,Green,Commercial / Sub-Grade (<80),train
 LOT-1258,2016.0,2017,1300.0,13.0,0,1,Indonesia,Ijen,Java,Washed / Wet,,Commercial / Sub-Grade (<80),train
 LOT-1259,2012.0,2012,1050.0,11.0,0,3,Mexico,Cordoba,Typica,Washed / Wet,Green,Commercial / Sub-Grade (<80),test
-LOT-1260,2016.0,2016,,,0,0,Ecuador,"San Juan, Playas",,,Blue-Green,Commercial / Sub-Grade (<80),test
 LOT-1261,2016.0,2017,650.0,,3,4,Taiwan,"台南市東山區( Dongshan Dist., Tainan City)",Yellow Bourbon,Washed / Wet,Green,Commercial / Sub-Grade (<80),train
 LOT-1262,2013.0,2013,1200.0,10.0,0,28,China,Yunnan,Typica,Washed / Wet,Green,Commercial / Sub-Grade (<80),train
 LOT-1263,2013.0,2013,1310.6,11.0,3,9,Guatemala,Oriente,Bourbon,Washed / Wet,Green,Commercial / Sub-Grade (<80),train
@@ -1283,7 +1258,6 @@ LOT-1281,2014.0,2014,1219.2,10.0,1,2,Guatemala,Oriente,Other,Washed / Wet,Green,
 LOT-1282,2013.0,2014,825.0,10.0,0,1,Haiti,"Dondon, Haiti",Typica,Washed / Wet,,Commercial / Sub-Grade (<80),test
 LOT-1283,2013.0,2014,,12.0,1,5,United States (Hawaii),Kona,,Natural / Dry,Green,Commercial / Sub-Grade (<80),test
 LOT-1284,2012.0,2012,1200.0,12.0,1,11,Mexico,"Motozintla, Chiapas",Other,Washed / Wet,Green,Commercial / Sub-Grade (<80),train
-LOT-1285,2014.0,2014,795.0,,0,6,United States,"Kwanza Norte Province, Angola",,Natural / Dry,,Commercial / Sub-Grade (<80),train
 LOT-1286,2014.0,2015,1200.0,,7,9,Peru,San Ignacio,Caturra,Washed / Wet,Green,Commercial / Sub-Grade (<80),train
 LOT-1287,2016.0,2017,,,0,0,India,Chickmangalore,,Natural / Dry,Green,Commercial / Sub-Grade (<80),train
 LOT-1288,,2010,1200.0,,0,0,Mexico,"Pluma Hidalogo, Oaxaca",Typica,,,Commercial / Sub-Grade (<80),train
@@ -1305,7 +1279,6 @@ LOT-1303,2012.0,2012,1100.0,11.0,4,20,Mexico,Tlacuilotepec,Pacamara,Washed / Wet
 LOT-1304,2012.0,2012,1100.0,12.0,0,8,Mexico,,Other,Washed / Wet,,Commercial / Sub-Grade (<80),test
 LOT-1305,2012.0,2012,1200.0,11.0,0,20,Mexico,Ocosingo,Mundo Novo,Washed / Wet,Green,Commercial / Sub-Grade (<80),train
 LOT-1306,2012.0,2012,1280.0,13.0,23,29,Mexico,Huautla De Jimenez,Typica,Washed / Wet,Blue-Green,Commercial / Sub-Grade (<80),test
-LOT-1307,2013.0,2014,,10.0,20,1,India,,,Natural / Dry,Green,Commercial / Sub-Grade (<80),train
 LOT-1308,2012.0,2012,850.0,14.0,15,7,Mexico,Menglian,Typica,Washed / Wet,Green,Commercial / Sub-Grade (<80),train
 LOT-1309,2012.0,2012,1500.0,,0,6,Mexico,Zaragoza Itundujia,Typica,Washed / Wet,,Commercial / Sub-Grade (<80),train
 LOT-1310,2012.0,2012,1250.0,12.0,0,30,Mexico,Coatepec,Typica,Washed / Wet,Green,Commercial / Sub-Grade (<80),test
@@ -1317,7 +1290,6 @@ LOT-1315,2012.0,2012,1140.0,14.0,3,11,Mexico,"Chocaman, Veracruz",Typica,Washed 
 LOT-1316,2013.0,2013,1310.6,11.0,1,1,Guatemala,Oriente,Bourbon,Washed / Wet,Green,Commercial / Sub-Grade (<80),train
 LOT-1317,2012.0,2012,1200.0,13.0,0,27,Mexico,Xalapa,Typica,Washed / Wet,,Commercial / Sub-Grade (<80),train
 LOT-1318,2012.0,2012,1250.0,12.0,0,19,Mexico,Coatepec,Typica,Washed / Wet,Green,Commercial / Sub-Grade (<80),train
-LOT-1319,2013.0,2014,,12.0,63,9,Vietnam,,,Natural / Dry,,Commercial / Sub-Grade (<80),train
 LOT-1320,2012.0,2012,,,9,17,United States (Hawaii),Kona,Hawaiian Kona,Natural / Dry,,Commercial / Sub-Grade (<80),train
 LOT-1321,2016.0,2015,,11.0,0,0,Brazil,Campos Altos - Cerrado,,,Green,Commercial / Sub-Grade (<80),train
 LOT-1322,2014.0,2014,1350.0,11.0,1,16,Honduras,Intibuca,Pacas,Washed / Wet,Green,Commercial / Sub-Grade (<80),test
