@@ -8,7 +8,7 @@ and a verified fix.
 | 1 | Secondary metric compared to a baseline value that only existed on the test set | Evaluation / test-set reuse | Azel Ouabdesselam | Fixed (report and notebook) |
 | 2 | Lots of the same producer treated as independent: train/test and CV folds share producers (group leakage) | Evaluation / data leakage | Arthur Belloc | Measured in `Final_Analysis.ipynb` §8; report text TODO |
 | 3 | Country quality compared with export prices without separating arabica and robusta (both sides of the join) | Data integration / confounding | Thomas Pautras | Fixed in `Market_Context.ipynb`; author to verify |
-| 4 | TODO | | Vladimir Varenne-Welnovski | |
+| 4 | Trade-off of the final model analysed on another model (deepest forest) and at one decision threshold only | Evaluation / wrong model analysed | Vladimir Varenne-Welnovski (verification and write-up; found by Arthur Belloc) | Fixed in `Final_Analysis.ipynb` §5; verification to rerun by the author |
 
 ---
 
@@ -83,6 +83,10 @@ Side note: when the training rows were taken from the `split` column of `coffee_
 folds changed and macro F1 became 0.447 ± 0.029. The score moves by about 0.01 just with the
 fold assignment, which is smaller than the fold std (0.03).
 
+Update (2026-12-09): the 28 robusta lots are now removed in `Classification.ipynb`, and every notebook uses the
+`split` column (original row order). The cross-validated baseline values are now: macro F1 0.442 ± 0.020,
+`Commercial` recall 0.594 ± 0.159 (test: 0.51 and 0.78). The fix itself does not change.
+
 ---
 
 ## Flaw 2 — Lots of the same producer treated as independent (group leakage)
@@ -94,8 +98,9 @@ fold assignment, which is smaller than the fold std (0.03).
 - **How it was found:** during a technical audit of the whole pipeline that the author asked the AI to run. The AI
   compared the 11 features of the test lots with those of the training lots. Its first summary was that the effect
   was "weak, so the conclusion holds". The author challenged this ("isn't it obvious leakage if the same lots are in
-  train and test?"), which led to the checks below. **Drafted by Claude Code at the author's request: the author must
-  rerun the verification (`python scripts/audit_checks.py --quick`) before keeping this entry.**
+  train and test?"), which led to the checks below. Drafted by Claude Code at the author's request. The numbers of the
+  first table were checked again on 2026-12-09 with `python scripts/audit_checks.py --quick` and the saved outputs of
+  `Final_Analysis.ipynb` §8 (no difference); the same day the robusta lots were removed, see "Update" at the end.
 
 ### What the AI produced
 
@@ -147,7 +152,8 @@ sound?" (no).
 
 ### Verification
 
-`Final_Analysis.ipynb`, section 8, and `scripts/audit_checks.py`, sections 3 to 7:
+`Final_Analysis.ipynb`, section 8 (test set rows, 10 seeds) and `scripts/audit_checks.py`, sections 3 to 7 (the
+rest):
 
 | Macro F1 | Baseline (logistic regression) | Final random forest |
 |---|---|---|
@@ -163,8 +169,32 @@ sound?" (no).
   0.03 (grouped test set, inside the bootstrap intervals) to 0.11 (grouped CV).
 - Removing the 28 test lots with a "twin" from the week 3 test set changes the forest's score only from 0.634 to 0.626:
   most of the effect comes from shared producers, not from identical rows.
+- The 10-seed test score also depends on the row order: `Final_Analysis.ipynb` keeps the original order (0.613 ±
+  0.012), `scripts/audit_checks.py` uses the shuffled order of `train_test_split` (0.624 ± 0.015, min 0.600, max
+  0.648). The report should give a range (0.60–0.65), not the single value 0.634 of seed 42.
 - Side finding: the temporal split is much harder (about 0.39), which is a separate limit (time shift) and is
   discussed in the report.
+
+### Update (2026-12-09): after the removal of the 28 robusta lots
+
+The robusta lots are now removed in `Classification.ipynb` (same split, 1047 training and 262 test lots), and every
+notebook reads the split from `coffee_clean.csv` in the order of the file, so `Final_Analysis.ipynb` and
+`scripts/audit_checks.py` give the same values:
+
+| Macro F1 | Baseline (logistic regression) | Final random forest |
+|---|---|---|
+| Stratified CV | 0.442 ± 0.020 | 0.544 ± 0.042 |
+| CV grouped by producer | 0.431 ± 0.033 | 0.533 ± 0.023 |
+| Random test set (week 3 split, 10 seeds for the forest) | 0.510 | 0.611 ± 0.011 |
+| Grouped test set (no shared producer, 10 seeds) | 0.495 | 0.575 ± 0.005 |
+| Temporal test set (2016–2018, 10 seeds) | 0.318 | 0.388 ± 0.015 |
+
+- 108 of the 262 test lots (41 %) still share a producer with the training set, and 28 still have a "twin".
+- The grouped test score went from 0.53 to 0.575 only because 2 % of the lots were removed (the grouped folds
+  changed). So the first conclusion ("on a test set without shared producers, the forest scores like in CV") was too
+  strong: shared producers explain only a part of the high test score, and one test set of about 260 lots is too noisy
+  to say how much. The grouped CV (−0.01 for both models) is the more stable measure.
+- The fix (grouped CV for new experiments, range of test scores instead of one value) does not change.
 
 ## Flaw 3 — Country quality compared with export prices without separating arabica and robusta
 
@@ -230,3 +260,75 @@ not check that both tables describe the **same product**. It did not reuse a fac
   changes from "no link" to "possible positive link, not shown with 10 countries".
 
 ## Flaw 4 — TODO (Vladimir Varenne-Welnovski)
+
+## Flaw 4 — Trade-off of the final model analysed on another model and at one threshold only
+
+- **Author:** Vladimir Varenne-Welnovski (verification and write-up)
+- **Found by:** Arthur Belloc, during the week 4 analysis (`Final_Analysis.ipynb`, section 5)
+- **Tool that produced the flaw:** Claude Code (Claude Opus 5.5), week 3 notebook `Experiments.ipynb`
+- **Date:** found 2026-12-06; numbers updated 2026-12-09 (after the robusta lots were removed)
+- **Status of this entry:** drafted by Claude Code at Arthur's request from the notebooks. **Vladimir must rerun the
+  verification below (run `Experiments.ipynb` section 7 and `Final_Analysis.ipynb` sections 0 and 5) and check every
+  number before keeping this entry.**
+
+### What the AI produced
+
+In week 3, section 7 of `Experiments.ipynb` compares the out-of-fold predictions of the baseline and of the random
+forest. The forest of this cell is built with the default `max_depth=None` (the value chosen most often by the nested
+grid search):
+
+```python
+rf_model = make_model(RandomForestClassifier(n_estimators=300, class_weight="balanced", random_state=42))
+```
+
+From this comparison, the AI wrote in the reading of section 7 and in the conclusion:
+
+> "So the forest is a better *general* classifier, but a buyer who wants to catch every bad lot or every great lot
+> would still prefer the baseline."
+
+> "For a buyer who wants to catch every bad lot, the baseline is still useful."
+
+### Why it is wrong
+
+1. **It is not the final model.** In section 10, the grid search refit on the whole training set chooses
+   `max_depth=10`, not `None`. Shallower trees with class weights predict the rare classes more often, so the final
+   model does not have the same trade-off.
+2. **One threshold only.** The comparison uses the default rule (predict the class with the highest score). A buyer
+   can flag a lot as `Commercial` as soon as its `Commercial` score is above any threshold; only the precision–recall
+   curve compares the two models at every threshold.
+
+Out of fold, on the 1047 training lots (`Commercial` class):
+
+| Model | Recall | Precision |
+|---|---|---|
+| Baseline (logistic regression) | 0.59 | 0.26 |
+| Forest analysed in week 3 (`max_depth=None`) | 0.46 | 0.39 |
+| **Final forest (`max_depth=10`)** | **0.62** | **0.35** |
+
+The final model finds slightly more `Commercial` lots than the baseline, with a better precision. Its precision–recall
+curve is above the baseline's up to a recall of about 0.7, and the same above. So the sentence "a buyer who wants to
+catch every bad lot would still prefer the baseline" is wrong for the model we deliver.
+
+### Root cause
+
+The AI wrote the analysis of section 7 before the final model was chosen (section 10) and did not check it again
+afterwards. It used "the hyperparameters chosen most often in the nested CV" as if they were the final ones. It also
+drew a conclusion about a trade-off from a single decision threshold.
+
+### Fix
+
+1. `Final_Analysis.ipynb` recreates the final model with the same grid search (an `assert` checks the chosen
+   hyperparameters) and analyses **this** model only.
+2. Section 5 of `Final_Analysis.ipynb` compares the precision–recall curves of the `Commercial` class and gives the
+   threshold for a target recall (for example about 0.27 for a recall of 0.76).
+3. The wrong sentences are kept in `Experiments.ipynb` for the history, with a "Correction (week 4)" note under
+   each (cells of section 7 and of the conclusion). The report must use the final model only
+   (`figures/oof_confusion_final.pdf`, not `oof_confusion.pdf`).
+
+### Verification
+
+- `Experiments.ipynb`, section 7: out-of-fold report of `rf_model` (`Commercial` recall 0.46, precision 0.39).
+- `Experiments.ipynb`, section 10: `Hyperparameters chosen on the training set: {'clf__max_depth': 10, 'clf__min_samples_leaf': 1}`.
+- `Final_Analysis.ipynb`, first table: final forest `Commercial` recall 0.62, precision 0.35; baseline 0.59 and 0.26.
+- `Final_Analysis.ipynb`, section 5: precision–recall curve and threshold table (average precision 0.38 for the forest
+  against 0.30 for the baseline; random: 0.14).

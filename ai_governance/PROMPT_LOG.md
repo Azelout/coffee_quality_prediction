@@ -5,17 +5,17 @@ Each entry shows the bare prompt, the constrained prompt, and how the output was
 
 | # | Topic | Author | Module |
 |---|---|---|---|
-| 1 | ML problem definition (report, Step 3) | Azel Ouabdesselam | TODO |
-| 2 | TODO | Arthur Belloc | TODO |
-| 3 | Second dataset: market context (FAOSTAT exports, USDA production) | Thomas Pautras | TODO |
-| 4 | TODO | Vladimir Varenne-Welnovski | TODO |
+| 1 | ML problem definition (report, Step 3) | Azel Ouabdesselam | 2. Models and experiments |
+| 2 | Remove the robusta lots everywhere and rerun the whole pipeline | Arthur Belloc | 3. Error analysis and robustness |
+| 3 | Second dataset: market context (FAOSTAT exports, USDA production) | Thomas Pautras | 4. Business tool and market context |
+| 4 | TODO (to be done by Vladimir, see the entry) | Vladimir Varenne-Welnovski | 1. Data and preprocessing |
 
 ---
 
 ## Entry 1 — Define the Machine Learning problem (report, Step 3)
 
 - **Author:** Azel Ouabdesselam
-- **Module:** TODO (same name as in `CONTRIBUTIONS.md`)
+- **Module:** 2. Models and experiments
 - **Tool:** Claude Code (Claude Opus 5.5)
 - **Date:** 2026-11-27
 - **Files changed:** `report/neurips_2026.tex` (subsection "Define the Machine Learning Problem")
@@ -60,12 +60,71 @@ The AI was told to ask questions before writing. Constraints given (from the pro
 
 ---
 
-## Entry 2 — TODO (Arthur Belloc)
+## Entry 2 — Remove the robusta lots everywhere and rerun the whole pipeline
+
+- **Author:** Arthur Belloc
+- **Module:** 3. Error analysis and robustness (the robusta lots were found in `Final_Analysis.ipynb` §8); the change
+  touches every module
+- **Tool:** Claude Code (Claude Opus 5.5)
+- **Date:** 2026-12-09
+- **Files changed:** `notebooks/*.ipynb` (code, markdown, outputs), `dataset/coffee_clean.csv`, `app/app.py`,
+  `scripts/audit_checks.py`, `report/neurips_2026_human.tex` (numbers and tables), `report/figures/*.pdf`,
+  `ai_governance/AI_AUDIT.md` (updates of flaws 1–2), `CLAUDE.md`
+
+### Bare prompt
+
+> "Remove the robustas everywhere, change the .tex and rerun the notebooks." (translated from French)
+
+It came after a first prompt on the app only ("present the tool as a sorting aid, and remove the robusta lots from the
+model or at least refuse them in the app"). The AI did it in the app, then pointed out that the app model (arabica
+only) was no longer the model of the report. This is why the author asked for the change everywhere.
+
+Risks of the bare prompt:
+
+- remove the 28 lots **before** the split: a new random split, so a new test set mixing lots that were used for
+  training in weeks 2–4;
+- find the robusta lots with the cupping scores and let these scores reach a model (leakage);
+- re-run the experiments and let the final model change silently, or select a model again with the test set;
+- rewrite the report text written by the team (graded as "unedited LLM boilerplate") instead of only correcting facts;
+- leave the markdown of the notebooks in contradiction with the new outputs (old numbers, old conclusions).
+
+### Constrained prompt
+
+The constraints come from the project `CLAUDE.md` (leakage rules, test set used once, deterministic seeds) and from
+the choices below. The AI proposed them and explained them before changing any file; the author kept them.
+
+- **Same split:** split on all 1337 lots as in week 2, then drop the robusta lots from both sets (22 train, 6 test);
+  `coffee_clean.csv` keeps the 1309 arabica lots and the `split` column; every notebook, the app and
+  `scripts/audit_checks.py` read this column instead of calling `train_test_split` again.
+- **No leakage:** the cupping scores are used only to match the lots with the robusta file of the original scrape,
+  never as features.
+- **Model selection unchanged:** same grids, same nested CV; the test set is evaluated once more, on the same lots
+  minus 6 robustas, and this is written in `CLAUDE.md`, `TODO.md` and must be written in the report.
+- **Report:** only numbers, tables and facts change in `neurips_2026_human.tex`; the team's sentences stay.
+- **Notebook text:** every number of the markdown is read again from the new outputs; when a conclusion changes, the
+  sentence is rewritten, not only the number.
+
+### Output and verification
+
+- The 1309 remaining lots keep exactly the same side of the split (checked against the previous `coffee_clean.csv`).
+- The 4 notebooks run from top to bottom without error; `scripts/audit_checks.py --quick` now gives exactly the
+  numbers of `Final_Analysis.ipynb` (same row order everywhere).
+- The grid search chooses the same final model (`max_depth=10`, `min_samples_leaf=1`). Nested CV 0.527 ± 0.052 (before
+  0.539), baseline 0.442 ± 0.020 (before 0.457), test 0.621 (before 0.634), corrected t-test p ≈ 2.5·10⁻⁴.
+- Three conclusions changed and were rewritten: the forest is no longer first of the 17 models (all within the fold
+  standard deviation); the grouped test set went from 0.53 to 0.575 (see `AI_AUDIT.md`, flaw 2, update); the forest is
+  more precise than the baseline for `Commercial` only up to a recall of about 0.7.
+- The app still works (`streamlit.testing.v1.AppTest`); it refuses robusta lots.
+- Errors of the AI during this task: in a first draft of the notebook text (not applied), it explained the drop of the
+  baseline by "robusta lots that were easy to classify", with no evidence; it was replaced by the verified causes
+  (removed lots and new row order). When testing the app, it first reported that the robusta refusal did not work; the
+  error was in its own test (form not submitted), not in the app.
+- Not done by the AI: the LaTeX file was not compiled (no LaTeX on the machine); to be compiled and read on Overleaf.
 
 ## Entry 3 — Second dataset: market context (does quality sell better?)
 
 - **Author:** Thomas Pautras
-- **Module:** TODO (same name as in `CONTRIBUTIONS.md`)
+- **Module:** 4. Business tool and market context
 - **Tool:** Claude Code (Claude Opus 5.5)
 - **Date:** 2026-12-09
 - **Files changed:** `notebooks/Market_Context.ipynb` (new), `scripts/get_market_data.py` (new),
@@ -119,6 +178,19 @@ The author then validated this plan ("go with that"). Constraints from the proje
 
 ## Entry 4 — TODO (Vladimir Varenne-Welnovski)
 
+**To be done by Vladimir himself** (an entry must describe prompts that the author really wrote). Suggested task, in
+his module (1. Data and preprocessing): ask an AI to draft the report boxes `[D4]` (dataset limits) and `[B3]`
+(train/test split, 5-fold CV, why there is no leakage).
+
+1. Write a **bare prompt** first (for example "write the limits of our dataset") and keep the answer: note what is
+   wrong or invented (numbers that are not in the notebooks, generic sentences).
+2. Write a **constrained prompt**: give the facts (1337 lots, 28 robusta removed, 1309 arabica lots, split 1047 / 262,
+   altitudes in feet, 10 "United States" lots with regions of other countries, CQI selection bias), the rules (only
+   numbers from `Classification.ipynb`, short sentences, no new claim without a source) and the expected length.
+3. Check every number of the output in `Classification.ipynb` and `report/FICHES_REDACTION.md`, rewrite the text in
+   his own words, and fill this entry with the same headings as the other entries (bare prompt, constrained prompt,
+   output and verification).
+
 ---
 
 ## Other AI-assisted content
@@ -129,6 +201,11 @@ undisclosed.
 | Author | File | What the AI produced |
 |---|---|---|
 | Azel Ouabdesselam | `ai_governance/*.md` | Structure of the three governance files and first entries, written by Claude Code from the course brief |
+| Azel Ouabdesselam | `notebooks/Experiments.ipynb`, `report/neurips_2026.tex` (section 4) | Week 3 (2026-11-27): model comparison notebook and report section written with Claude Code (the project `CLAUDE.md` was added the same day). **Azel: check and complete this line** (which parts were written or changed by hand) |
+| Arthur Belloc | `notebooks/Final_Analysis.ipynb`, `app/app.py`, `scripts/audit_checks.py`, `report/rapport_human.tex` (skeleton), `report/FICHES_REDACTION.md`, `docs/AUDIT_ET_PISTES.md` and `TODO.md` (internal), `notebooks/Experiments.ipynb` (SciencePlots style, correction notes) | Week 4 (2026-12-06, commit `bad52e0`, co-authored by Claude Code): error analysis, robustness checks, demo app, audit script and report skeleton, written by Claude Code from the author's requests; flaw 2 comes from this session |
+| Arthur Belloc | `report/neurips_2026_human.tex` | Typo, stray-character and list fixes (commits `09b2b9d`, `48f6165`, co-authored by Claude Code); the text itself is written by the team |
+| Arthur Belloc | `app/app.py` | 2026-12-09: app turned into a screening tool (tasting priority and "top %" rank instead of a predicted class, robusta lots refused), tested with `AppTest`; first step of entry 2 |
+| Arthur Belloc | `ai_governance/*.md`, `TODO.md`, `report/FICHES_REDACTION.md` | 2026-12-09: rerun of the flaw 2 checks, rows of `CONTRIBUTIONS.md` and module split, entry 2, draft of flaw 4 (for Vladimir to verify), updated numbers of the writing notes, written by Claude Code at the author's request |
 | Thomas Pautras | `CLAUDE.md`, `README.md`, `dataset/external/README.md` | Update of the project instructions and documentation after weeks 3–4 and the market extension, written by Claude Code |
 | Thomas Pautras | `ai_governance/*.md` | Drafts of entry 3 and flaw 3, written by Claude Code from the session; to be checked by the author |
 | Thomas Pautras | `docs/AUDIT_RENDU.md` (internal, not submitted) | Pre-submission audit written by Claude Code: rerun of the 4 notebooks on a clean copy, comparison with the course documents, test of the app, check of the report numbers |
