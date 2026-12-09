@@ -7,6 +7,8 @@ Dataset: https://www.kaggle.com/datasets/abdurrahmanhakanacar/specialty-coffee-q
 
 ## Setup
 
+Python 3.12 (version in `.python-version`; the notebooks were run with Python 3.12.15).
+
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
