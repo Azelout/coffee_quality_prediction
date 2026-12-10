@@ -8,7 +8,7 @@ and a verified fix.
 | 1 | Secondary metric compared to a baseline value that only existed on the test set | Evaluation / test-set reuse | Azel Ouabdesselam | Fixed (report and notebook) |
 | 2 | Lots of the same producer treated as independent: train/test and CV folds share producers (group leakage) | Evaluation / data leakage | Arthur Belloc | Measured in `Final_Analysis.ipynb` §8; report text TODO |
 | 3 | Country quality compared with export prices without separating arabica and robusta (both sides of the join) | Data integration / confounding | Thomas Pautras | Fixed in `Market_Context.ipynb`; author to verify |
-| 4 | Trade-off of the final model analysed on another model (deepest forest) and at one decision threshold only | Evaluation / wrong model analysed | Vladimir Varenne-Welnovski (verification and write-up; found by Arthur Belloc) | Fixed in `Final_Analysis.ipynb` §5; verification to rerun by the author |
+| 4 | Trade-off of the final model analysed on another model (deepest forest) and at one decision threshold only | Evaluation / wrong model analysed | Vladimir Varenne-Welnovski (verification and write-up; found by Arthur Belloc) | Fixed in `Final_Analysis.ipynb` §5; verified by the author |
 
 ---
 
@@ -259,17 +259,12 @@ not check that both tables describe the **same product**. It did not reuse a fac
 - The correlation becomes stronger once the species mix is removed, but it is never significant: the conclusion
   changes from "no link" to "possible positive link, not shown with 10 countries".
 
-## Flaw 4 — TODO (Vladimir Varenne-Welnovski)
-
 ## Flaw 4 — Trade-off of the final model analysed on another model and at one threshold only
 
 - **Author:** Vladimir Varenne-Welnovski (verification and write-up)
 - **Found by:** Arthur Belloc, during the week 4 analysis (`Final_Analysis.ipynb`, section 5)
 - **Tool that produced the flaw:** Claude Code (Claude Opus 5.5), week 3 notebook `Experiments.ipynb`
 - **Date:** found 2026-12-06; numbers updated 2026-12-09 (after the robusta lots were removed)
-- **Status of this entry:** drafted by Claude Code at Arthur's request from the notebooks. **Vladimir must rerun the
-  verification below (run `Experiments.ipynb` section 7 and `Final_Analysis.ipynb` sections 0 and 5) and check every
-  number before keeping this entry.**
 
 ### What the AI produced
 

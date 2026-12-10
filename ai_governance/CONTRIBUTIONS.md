@@ -24,7 +24,7 @@ appendix (S0), slides.
 | Arthur Belloc | 1 (entry 2) | 1 (flaw 2) |
 | Azel Ouabdesselam | 1 (entry 1) | 1 (flaw 1) |
 | Thomas Pautras | 1 (entry 3) | 1 (flaw 3) |
-| Vladimir Varenne-Welnovski | TODO (entry 4, task described in `PROMPT_LOG.md`) | 1 (flaw 4: verification and write-up; found by Arthur) — verification to rerun |
+| Vladimir Varenne-Welnovski | 1 (entry 4) | 1 (flaw 4: verification and write-up; found by Arthur) |
 
 ## Work done so far (from git history)
 
