@@ -127,7 +127,7 @@ Tableaux déjà remplis : `tab:features`, `tab:baseline`, `tab:models`, `tab:cou
 ### [B3] Découpage
 - **À couvrir** : 20 % de test (262 lots arabica) utilisé une fois ; CV stratifiée à 5 plis sur 1047 lots ; pas de jeu de validation séparé (trop petit) ; pipeline réajusté à chaque pli → pas de fuite.
 - **Où trouver** : `Classification` [36]–[38] et [54]–[55].
-- **Chiffres clés** : test = 37 Commercial, 210 Specialty, 21 Exemplary.
+- **Chiffres clés** : test = 36 Commercial, 205 Specialty, 21 Exemplary (262 lots, après retrait des 6 robustas du test).
 
 ### [B4] Lecture des résultats baseline
 - **À couvrir** : le dummy a 78 % d'accuracy mais ne trouve aucun lot rare ; la régression logistique trouve beaucoup de lots rares mais envoie la moitié des Specialty ailleurs ; score à battre.
