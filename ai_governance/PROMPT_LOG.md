@@ -8,7 +8,7 @@ Each entry shows the bare prompt, the constrained prompt, and how the output was
 | 1 | ML problem definition (report, Step 3) | Azel Ouabdesselam | 2. Models and experiments |
 | 2 | Remove the robusta lots everywhere and rerun the whole pipeline | Arthur Belloc | 3. Error analysis and robustness |
 | 3 | Second dataset: market context (FAOSTAT exports, USDA production) | Thomas Pautras | 4. Business tool and market context |
-| 4 | TODO (to be done by Vladimir, see the entry) | Vladimir Varenne-Welnovski | 1. Data and preprocessing |
+| 4 | Review of the data preparation pipeline and the baselines | Vladimir Varenne-Welnovski | 1. Data and preprocessing |
 
 ---
 
@@ -176,20 +176,50 @@ The author then validated this plan ("go with that"). Constraints from the proje
 - Rerun: the notebook was run again from `notebooks/` on 2026-12-10, in a new environment installed from
   `requirements.txt`: same outputs.
 
-## Entry 4 — TODO (Vladimir Varenne-Welnovski)
+## Entry 4 — Review of the data preparation pipeline and the baselines
 
-**To be done by Vladimir himself** (an entry must describe prompts that the author really wrote). Suggested task, in
-his module (1. Data and preprocessing): ask an AI to draft the report boxes `[D4]` (dataset limits) and `[B3]`
-(train/test split, 5-fold CV, why there is no leakage).
+- **Author:** Vladimir Varenne-Welnovski
+- **Module:** 1. Data and preprocessing
+- **Tool:** Claude (claude.ai, Claude Opus 5.5), with the author's personal memory and preferences turned on; the answers were checked with Claude in a second chat
+- **Date:** 2026-12-10
+- **Files changed:** `report/neurips_2026_human.tex` (boxes D4 and B3)
 
-1. Write a **bare prompt** first (for example "write the limits of our dataset") and keep the answer: note what is
-   wrong or invented (numbers that are not in the notebooks, generic sentences).
-2. Write a **constrained prompt**: give the facts (1337 lots, 28 robusta removed, 1309 arabica lots, split 1047 / 262,
-   altitudes in feet, 10 "United States" lots with regions of other countries, CQI selection bias), the rules (only
-   numbers from `Classification.ipynb`, short sentences, no new claim without a source) and the expected length.
-3. Check every number of the output in `Classification.ipynb` and `report/FICHES_REDACTION.md`, rewrite the text in
-   his own words, and fill this entry with the same headings as the other entries (bare prompt, constrained prompt,
-   output and verification).
+### Bare prompt
+
+> "Here is our classification notebook for data exploration. Give us improvements we could do on the pipeline we used and the baseline models."
+
+`notebooks/Classification.ipynb` was attached. Risks of the bare prompt: the AI reruns the notebook on data it does not have and reports numbers on another dataset; it invents functions; it proposes work that is already done; it gives generic advice.
+
+### Constrained prompt
+
+> "Redo your review with these constraints: 1. After removing the 28 robusta lots, the data has 1309 arabica lots: 1047 train / 262 test. This split is fixed. 2. Already done, do not propose again: grouped CV by producer, tuning C, bootstrap confidence interval on the test score. 3. Only use scikit-learn classes that exist in version 1.9. 4. Only give numbers that come from the notebook outputs (otherwise write "not checked"). List at most 5 improvements, 2 sentences each, ranked by expected effect."
+
+Written after checking the first answer, with the help of a second Claude chat.
+
+### Output and verification
+
+First answer (bare prompt):
+
+- Wrong data: all its numbers were computed on the 1337 lots, robusta included (the robusta file was not attached): 268 test lots instead of 262, baseline macro F1 0.457 instead of 0.442 (`Classification.ipynb`).
+- Invented API: `RepeatedStratifiedGroupKFold` does not exist in scikit-learn 1.9.1 (checked in `sklearn.model_selection`).
+- Two of its "United States" examples (Chikmagalur, Angola) are robusta lots, already removed.
+- Already done: grouped CV (`Final_Analysis.ipynb` §8), tuning C (`Experiments.ipynb` §1), bootstrap interval (`Experiments.ipynb` §10).
+- Correct and new: LOT-0162 (region "Mmm") and LOT-0163 (region "Test") are junk entries that are still in `dataset/coffee_clean.csv`; the 6 "United States" lots from Antioquia (Colombia) are all `Exemplary`; altitudes of 442 m (Huila) and 250 m (Kenya) are suspicious.
+- The question to the reader at the end comes from the author's personal preferences, not from the prompt.
+
+Second answer (constrained prompt):
+
+- Every number comes from the notebook outputs (missing altitude: 22.4 / 19.3 / 24.7 % per class in train; lot ids), and every class exists in scikit-learn 1.9.1 (`HistGradientBoostingClassifier`, `TargetEncoder`).
+- Rule not followed: points 1 and 2 have 3 sentences instead of 2.
+- It proposes HistGradientBoosting as a baseline, but `Experiments.ipynb` §2 already tests it (macro F1 0.522): the AI only had `Classification.ipynb`.
+- "Campos Altos - Cerrado" and "Cerrado" are a sub-region and a region, not two spellings of the same place.
+- No effect was measured ("not checked" for all 5 points).
+- To do (team): remove LOT-0162 and LOT-0163; decide how to fix the country of the Antioquia lots.
+
+Boxes D4 and B3 of the report:
+
+- First draft written by Claude from facts checked in `Classification.ipynb` (split: 1047 / 262, 28 robusta lots, 12 altitudes and 31 moisture values set to missing), `Experiments.ipynb` §10 (test classes: 36 / 205 / 21) and the raw CSV (10 "United States" lots, 2 of them robusta); then edited by the author.
+- Error found in our own notes: `report/FICHES_REDACTION.md` (box B3) gives the test classes from before the robusta removal (37 / 210 / 21).
 
 ---
 
@@ -211,3 +241,4 @@ undisclosed.
 | Thomas Pautras | `ai_governance/*.md` | Drafts of entry 3 and flaw 3, written by Claude Code from the session; to be checked by the author |
 | Thomas Pautras | `docs/AUDIT_RENDU.md` (internal, not submitted) | Pre-submission audit written by Claude Code: rerun of the 4 notebooks on a clean copy, comparison with the course documents, test of the app, check of the report numbers |
 | Thomas Pautras | `notebooks/Classification.ipynb` (download cell), `app/app.py` (`clean`, `ignored_values`), `report/neurips_2026_human.tex` (5 sentences of sections 1–3, one bibliography entry, table spacing), `scripts/audit_checks.py` (docstring) | Fixes proposed by Claude Code after the audit and applied at the author's request (pinned dataset version, text years in uploaded CSV files, factual errors in the report) |
+| Vladimir Varenne-Welnovski | `ai_governance/AI_AUDIT.md`, `CONTRIBUTIONS.md`, `PROMPT_LOG.md`, `report/neurips_2026_human.tex` (D4, B3) | 2026-12-10: Claude Code reran `Experiments.ipynb` and `Final_Analysis.ipynb` and compared the flaw 4 numbers with the outputs (all matched), then updated the flaw 4 status; entry 4 and the first draft of boxes D4 and B3 were written by Claude (claude.ai) from the author's prompts and checks, then edited by the author |
