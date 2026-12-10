@@ -22,3 +22,6 @@
 *.dvi
 dataset/.complete
 report/*.pdf
+
+# submission folder (copies, zipped for Moodle)
+rendu/

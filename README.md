@@ -22,9 +22,10 @@ pip install -r requirements.txt
 | `notebooks/Experiments.ipynb` | Week 3: model comparison with nested cross-validation, significance test, final model, test set |
 | `notebooks/Final_Analysis.ipynb` | Week 4: error analysis, calibration, decision threshold, business view (which lots to taste first) |
 | `notebooks/Market_Context.ipynb` | Going further: market context. Do the countries with better CQI lots export more, or at a higher price? (FAOSTAT exports + USDA production) |
+| `scripts/audit_checks.py` | Technical checks of the pipeline (labels, data quality, shared producers, grouped and temporal validation, seeds): `python scripts/audit_checks.py --quick` |
 | `scripts/get_market_data.py` | Rebuilds the two market extracts of `dataset/external/` from the FAOSTAT and USDA bulk files |
 | `app/app.py` | Demo app for roasters and coffee shops: rank arabica lots to choose which samples to taste first (robusta lots are refused) |
-| `report/` | Report (NeurIPS 2026 LaTeX template) and the figures produced by the notebooks |
+| `report/` | Final report (NeurIPS 2026 template); the figures are produced by the notebooks |
 | `ai_governance/` | Contributions, prompt log and AI audit |
 
 Run the notebooks from the `notebooks/` folder, in the order above (they use relative paths).
@@ -38,5 +39,5 @@ so no LaTeX installation is needed).
 streamlit run app/app.py
 ```
 
-The app uses the final model of the report (random forest, trained on the 1069 training lots). The example list is
-the 268 test lots, which the model never saw.
+The app uses the final model of the report (random forest, trained on the 1047 arabica training lots). The example list
+is the 262 test lots, which the model never saw. The 28 robusta lots of the raw data are removed in `Classification.ipynb`.

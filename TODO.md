@@ -42,7 +42,7 @@ Fichier de travail : `report/neurips_2026_human.tex` (copie rédigée du squelet
 - [ ] Annexe cahier des charges `[S0]`
 - [ ] Plus aucun `\afaire` dans le fichier
 - [ ] Compiler sur Overleaf (dossier `report/` complet : `.tex`, `neurips_2026.sty`, `figures/`), relire en entier, vérifier la longueur
-- [ ] Exporter en `report/Report_Group_XX.pdf` (remplacer XX par notre numéro de groupe ; attention, `.gitignore` exclut `report/*.pdf` → l'ajouter directement au zip)
+- [x] Exporter le rapport : `rendu/Group_Belloc_Ouabdesselam_Pautras_Varenne-Welnovski_DS_Project/report/Report_Group_Belloc_Ouabdesselam_Pautras_Varenne-Welnovski.pdf` (pas de numéro de groupe : noms de famille à la place)
 
 ## 2. Gouvernance IA (obligatoire, sinon pénalités)
 
@@ -76,10 +76,10 @@ Règles : 4–6 entrées dans `PROMPT_LOG.md` et ≥ 4 failles dans `AI_AUDIT.md
 
 ## 5. Rendu Moodle
 
-- [ ] Archive `Group_XX_DS_Project.zip` :
+- [ ] Archive `Group_Belloc_Ouabdesselam_Pautras_Varenne-Welnovski_DS_Project.zip` :
   - `requirements.txt`
   - `notebooks/` (les 3 notebooks, chemins relatifs) ; ajouter `app/` et `scripts/` si on les rend
-  - `report/Report_Group_XX.pdf`
+  - `report/Report_Group_Belloc_Ouabdesselam_Pautras_Varenne-Welnovski.pdf`
   - `ai_governance/CONTRIBUTIONS.md`, `PROMPT_LOG.md`, `AI_AUDIT.md`
 - [ ] Ne **pas** mettre : `TODO.md`, `docs/AUDIT_ET_PISTES.md`, `report/FICHES_REDACTION.md` (documents internes en français)
 - [ ] Vérifier que le zip s'exécute sur une machine propre (`pip install -r requirements.txt`, puis les notebooks dans l'ordre)

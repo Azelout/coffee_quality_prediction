@@ -129,12 +129,12 @@ downloads version 1 with `kagglehub` into its cache and copies the 2 CSV files t
 | 3 | Model development & experiments, compared to baseline — **done** | 30 % |
 | 4 | Final report & oral presentation — analysis done, report and defense **in progress** | 30 % |
 
-## Submission checklist (Moodle `Group_XX_DS_Project.zip`)
+## Submission checklist (Moodle `Group_Belloc_Ouabdesselam_Pautras_Varenne-Welnovski_DS_Project.zip`)
 
 ```
 requirements.txt            pinned versions
 notebooks/ (or src/)        relative paths
-report/Report_Group_XX.pdf  (compiled from report/neurips_2026_human.tex — rename at submission)
+report/Report_Group_Belloc_Ouabdesselam_Pautras_Varenne-Welnovski.pdf  (compiled from report/neurips_2026_human.tex — rename at submission)
 ai_governance/
   CONTRIBUTIONS.md          ownership matrix: 4 modules, 1 owner per student
   PROMPT_LOG.md             4–6 high-stakes prompts, ≥ 1 per student, bare → constrained iteration
