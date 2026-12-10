@@ -1,0 +1,543 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+% Oral defense, ESILV A4 ML-2026.
+% 4 x 3 minutes, one block per module owner (CONTRIBUTIONS.md), then a short shared closing.
+% Compile with pdflatex in the same folder as figures/ (for example the report/ folder on Overleaf).
+% Every number comes from the notebooks (arabica lots only, after the removal of the 28 robusta lots).
+
+\usetheme[progressbar=frametitle, numbering=fraction]{metropolis}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+\definecolor{coffee}{HTML}{4B2E1E}
+\definecolor{crema}{HTML}{C8A27A}
+\definecolor{paper}{HTML}{FAF7F2}
+\definecolor{okgreen}{HTML}{1B7A4A}
+\definecolor{alertred}{HTML}{B3261E}
+\setbeamercolor{frametitle}{bg=coffee, fg=white}
+\setbeamercolor{progress bar}{fg=crema, bg=crema!30}
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{alerted text}{fg=alertred}
+\setbeamercolor{block title}{bg=coffee!15, fg=coffee}
+\setbeamercolor{block body}{bg=coffee!5}
+\setbeamerfont{title}{size=\Large}
+\setbeamerfont{author}{size=\small}
+
+\newcommand{\cls}[1]{\texttt{#1}}
+\newcommand{\bignum}[2]{\begin{center}{\Huge\color{coffee}\textbf{#1}}\\[2pt]{\small #2}\end{center}}
+
+\title{Predicting the Quality Class of Specialty Coffee Lots from Production Data}
+\subtitle{Which samples should a roaster taste first?}
+\author{Arthur Belloc \and Azel Ouabdesselam \and Thomas Pautras \and Vladimir Varenne-Welnovski}
+\institute{ESILV, De Vinci Group --- Machine Learning project (A4, ML-2026), December 2026}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% =====================================================================
+% Shared opening (~45 s)
+% =====================================================================
+
+\begin{frame}{The problem}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item Roasters receive many green coffee samples; each one must be roasted and \textbf{cupped} by trained tasters
+              before buying.
+        \item The official quality (CQI, score out of 100) is only known \textbf{after} tasting.
+        \item \textbf{Question:} can the production data of a lot (origin, altitude, variety, processing, defects)
+              predict its quality class \emph{before} tasting?
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Target: 3 classes}
+        \cls{Commercial} \hfill $<80$ \hfill 14\,\%\\
+        \cls{Specialty} \hfill 80--84 \hfill 78\,\%\\
+        \cls{Exemplary} \hfill $\geq 85$ \hfill 8\,\%
+      \end{block}
+      \small Imbalanced: always answering \cls{Specialty} gives 78\,\% accuracy
+      $\Rightarrow$ main metric \textbf{macro F1}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Our pipeline in 4 modules (one owner each)}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{llll}
+    \toprule
+    Module & Owner & Notebook & Key output \\
+    \midrule
+    1. Data and preprocessing & Vladimir & \texttt{Classification} & pipeline, baseline 0.44 \\
+    2. Models and experiments & Azel & \texttt{Experiments} & 17 models, final forest 0.53 \\
+    3. Error analysis and robustness & Arthur & \texttt{Final\_Analysis} & where and why it fails \\
+    4. Business tool and market & Thomas & app, \texttt{Market\_Context} & tasting order, demo \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{0.5em}
+  \small Dataset: Kaggle CQI (copy of the jldbc scrape, Jan.\ 2018), 1337 lots graded 2010--2018, CC0.
+  AI tools (Claude Code) used as an accelerator; prompts and caught errors in \texttt{ai\_governance/}.
+\end{frame}
+
+% =====================================================================
+% Module 1 --- Vladimir (3 min)
+% =====================================================================
+
+\section{Module 1 --- Data and preprocessing (Vladimir)}
+
+\begin{frame}{Cleaning: wrong values, free text, and the wrong species}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Rules (no fitting, so no leakage)}
+      \begin{itemize}
+        \item altitude $>2800$\,m $\rightarrow$ missing (12 lots; 3 at exactly 3280 = 1000\,m in feet)
+        \item moisture outside 5--15\,\% $\rightarrow$ missing (31 lots)
+        \item \texttt{harvest\_year}: free text (\texttt{"Sept 2009 - April 2010"}, \texttt{"TEST"}) $\rightarrow$ first 4-digit year
+        \item \cls{Presidential} (1 lot) merged into \cls{Exemplary}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{alertblock}{28 lots are robusta, not arabica}
+        Graded with another cupping form $\Rightarrow$ their class is not comparable.
+        Found with the robusta file of the original scrape (country + 4 cupping scores, \emph{only} to match).
+        Removed after the split: \textbf{1309 arabica lots}, 1047 train / 262 test.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{A pipeline without leakage}
+  \begin{itemize}
+    \item \textbf{Never used as features:} \texttt{total\_cup\_points} (defines the target) and the 10 sensory scores
+          (they add up to it, and a buyer does not have them before tasting).
+    \item \textbf{Split first:} stratified 80/20, \texttt{random\_state=42}; the test set is kept for the final model.
+    \item \textbf{Everything fitted lives inside the pipeline}, refitted on each of the 5 CV folds:
+  \end{itemize}
+  \begin{center}
+    \small
+    \fbox{numeric: median imputation + missing indicator $\rightarrow$ \texttt{StandardScaler}}\\[3pt]
+    \fbox{categorical: \texttt{"Unknown"} $\rightarrow$ \texttt{OneHotEncoder(min\_frequency=10)}}\\[3pt]
+    $\downarrow$ 71 columns $\downarrow$\\[3pt]
+    \fbox{classifier (\texttt{class\_weight="balanced"})}
+  \end{center}
+  \small Missing values are kept as information: \cls{Exemplary} lots miss \texttt{color} 40\,\% of the time, against 19\,\% for \cls{Specialty}.
+\end{frame}
+
+\begin{frame}{Baselines and metrics}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{lcccc}
+    \toprule
+    & F1 (CV) & Bal.\ acc.\ (CV) & \cls{Comm.} recall (CV) & F1 (test) \\
+    \midrule
+    Dummy (most frequent) & 0.29 & 0.33 & 0.00 & 0.29 \\
+    Logistic regression (balanced) & \textbf{0.44 $\pm$ 0.02} & 0.59 $\pm$ 0.05 & 0.59 $\pm$ 0.16 & 0.51 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{Macro F1}: each class has the same weight, so the rare classes count.
+    \item \textbf{\cls{Commercial} recall} as second metric: the costliest error for a buyer is a sub-grade lot predicted \cls{Specialty}.
+    \item 5-fold stratified CV on the training set compares the models; the goal was a CV macro F1 $\geq 0.55$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Module 1: our decisions vs AI scaffolding}
+  % Speaker: check this slide against PROMPT_LOG.md before the defense.
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Team decisions}
+        \begin{itemize}
+          \item production data only (no sensory scores)
+          \item macro F1 + \cls{Commercial} recall, goal 0.55
+          \item keep missing values as a signal
+          \item remove the robusta lots, keep the week 2 split
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Written with AI, then checked}
+        \begin{itemize}
+          \item pipeline and baseline code
+          \item robusta matching code (every lot found once: \texttt{assert})
+          \item \textbf{flaw caught:} the \cls{Commercial} recall of the baseline was first taken from the test set (flaw 1)
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% Module 2 --- Azel (3 min)
+% =====================================================================
+
+\section{Module 2 --- Models and experiments (Azel)}
+
+\begin{frame}{17 models, compared with nested cross-validation}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth,height=0.75\textheight,keepaspectratio]{figures/model_comparison.pdf}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      \begin{itemize}
+        \item Grid search \emph{inside} each outer fold: the outer fold only scores (a grid search's best score is optimistic).
+        \item Families: tuned LR, trees, forests, boosting, SVM, $k$-NN, SMOTE vs class weights, filter / wrapper / embedded
+              selection (Cheng 2024), bagging, voting, stacking.
+        \item \textbf{Forests and boosting} beat the baseline (0.52--0.54); linear models, feature selection and stacking do not.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Is the gain real? Corrected resampled t-test}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item 5-fold CV repeated 10 times $\rightarrow$ 50 paired differences (forest $-$ baseline).
+        \item Folds share training lots $\Rightarrow$ scores are \textbf{not independent}: Nadeau--Bengio correction of the variance
+              $(1/J + n_{val}/n_{train})$.
+        \item Assumption: roughly normal differences. Shapiro--Wilk $p=0.20$ (not rejected); fallback Wilcoxon $p=0.002$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \bignum{+0.10}{macro F1, 95\,\% CI [0.05, 0.15]}
+      \bignum{$p \approx 2.5\cdot10^{-4}$}{corrected test (naive t-test: $10^{-19}$)}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Final model and test set (used once)}
+  \begin{columns}[T]
+    \begin{column}{0.4\textwidth}
+      \small
+      \textbf{Random forest}, 300 trees, \texttt{class\_weight="balanced"}, \texttt{max\_depth=10}, \texttt{min\_samples\_leaf=1}
+      (grid search on the training set).\\[4pt]
+      Tied with voting and forest + SMOTE (differences $\leq 0.015$, fold std $\approx 0.05$): one model, no synthetic lots.
+      \vspace{4pt}
+      \footnotesize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{lcc}
+        \toprule
+        & CV & Test [95\,\% CI] \\
+        \midrule
+        Baseline & 0.44 & 0.51 [0.44, 0.58] \\
+        Forest & \textbf{0.53} & \textbf{0.62} [0.54, 0.69] \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\linewidth]{figures/test_confusion.pdf}
+      \small The test is higher than CV (small set: 21 \cls{Exemplary}); \textbf{0.53 is our estimate}. Goal 0.55: close, not reached.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Module 2: our decisions vs AI scaffolding}
+  % Speaker: check this slide against PROMPT_LOG.md before the defense.
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Team decisions}
+        \begin{itemize}
+          \item nested CV for every tuned model
+          \item a corrected test, with its assumption checked
+          \item final model chosen on CV only, test used once
+          \item class weights rather than SMOTE
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Written with AI, then checked}
+        \begin{itemize}
+          \item grids and model code of \texttt{Experiments.ipynb}
+          \item \textbf{flaw caught:} the week 3 trade-off was analysed on a deeper forest than the final model, at one
+                threshold only (flaw 4) $\rightarrow$ corrected in week 4
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% Module 3 --- Arthur (3 min)
+% =====================================================================
+
+\section{Module 3 --- Error analysis and robustness (Arthur)}
+
+\begin{frame}{Where does the model fail?}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \includegraphics[width=\linewidth]{figures/boundary_errors.pdf}
+      \small \textbf{Boundaries:} 49\,\% errors within 0.5 point of 80 or 85, 27\,\% at 2--3 points.
+      The classes cut a continuous, human-measured score.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \textbf{By country} (out-of-fold error):
+      \begin{itemize}
+        \item Honduras, Colombia 11\,\%: almost all \cls{Specialty}
+        \item Ethiopia 46\,\%, Hawaii 48\,\%, Mexico 52\,\%: mixed classes
+      \end{itemize}
+      $\Rightarrow$ the model learns the \emph{average quality of a country}, not the work at the farm.\\[4pt]
+      \textbf{Shortcut:} \texttt{color} is missing for all lots graded in 2010; a missing colour pushes the forest away from
+      \cls{Specialty}. It is an artefact of the data collection.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Probabilities are scores, not chances}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\linewidth]{figures/calibration.pdf}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \small
+      \begin{itemize}
+        \item Class weights inflate the rare classes: mean predicted \cls{Commercial} 0.29 (real 0.14), \cls{Exemplary} 0.23 (real 0.08).
+        \item Consequence: we \textbf{rank} lots, we do not read the probabilities.
+        \item \cls{Commercial} threshold: the forest is more precise than the baseline up to a recall of about 0.7
+              (AP 0.38 vs 0.30, random 0.14).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Can we trust the scores on new data?}
+  \begin{center}
+  \begin{tabular}{lcc}
+    \toprule
+    Macro F1 & Baseline & Final forest \\
+    \midrule
+    Stratified CV & 0.44 & 0.54 \\
+    CV grouped by producer & 0.43 & 0.53 \\
+    Test set, random split (10 seeds) & 0.51 & 0.61 $\pm$ 0.01 \\
+    Test set without shared producers & 0.50 & 0.58 \\
+    \alert{Temporal: train $\leq$ 2015, test 2016--2018} & \alert{0.32} & \alert{0.39} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \small
+  \begin{itemize}
+    \item 41\,\% of the test lots share a producer with the training set: a small optimism (grouped CV $-0.01$).
+    \item \textbf{Main limit: time.} A buyer always predicts \emph{future} lots, and the score drops to 0.39.
+    \item The forest stays above the baseline in every setting.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Module 3: our decisions vs AI scaffolding}
+  % Speaker: check this slide against PROMPT_LOG.md before the defense.
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Team decisions}
+        \begin{itemize}
+          \item analyse the \emph{final} model only, out of fold
+          \item never reuse the test set for a threshold
+          \item check producers, time and species, not only the score
+          \item remove the robusta lots everywhere
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Written with AI, then checked}
+        \begin{itemize}
+          \item analysis code and audit script
+          \item \textbf{flaw caught:} the AI first called the shared-producer effect ``weak''; challenged, it was a
+                group leakage, now measured with grouped CV (flaw 2)
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% Module 4 --- Thomas (3 min)
+% =====================================================================
+
+\section{Module 4 --- Business tool and market context (Thomas)}
+
+\begin{frame}{The model is useful to decide the tasting order}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{figures/gain_curves.pdf}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \bignum{67\,\%}{of the \cls{Exemplary} lots in the 20\,\% ranked first\\(random order: 20\,\%)}
+      \small Putting aside the 20\,\% with the highest \cls{Commercial} score removes 56\,\% of the \cls{Commercial} lots
+      (baseline 41\,\%).\\[4pt]
+      Ranking only uses the order of the scores, so it works even without calibration.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Demo: a screening tool, not a classifier}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \texttt{streamlit run app/app.py}
+      \begin{itemize}
+        \item one lot, or a CSV list of offers $\rightarrow$ sorted list
+        \item \textbf{priority}: taste first / risk: taste before buying / normal
+        \item \textbf{rank}: ``Exemplary potential: top 11\,\%''
+        \item warnings: rare origin, missing colour or altitude, year after 2018
+        \item robusta lots refused
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{On the 262 test lots}
+        The 50 lots flagged ``taste first'' contain \textbf{16 of the 21} \cls{Exemplary} lots
+        (about 4 with a random choice).
+      \end{block}
+      \small No predicted class is shown: it is wrong too often (\cls{Exemplary} precision 0.34 out of fold).
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Going further: does quality sell better?}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \includegraphics[width=\linewidth]{figures/market_quality_price.pdf}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      Coffee-shop sales have no lot, origin or score $\Rightarrow$ join at the \textbf{country} level
+      (FAOSTAT exports, USDA arabica share), Spearman $\rho$ with bootstrap CI.
+      \begin{itemize}
+        \item quality vs exported quantity: $\rho = 0.07$ ($p=0.79$)
+        \item quality vs price (10 arabica exporters): $\rho = 0.50$ ($p=0.14$, not shown)
+        \item arabica share vs price: $\rho = 0.69$ ($p=0.007$)
+      \end{itemize}
+      Context only: not a model feature (one value per country, already in the one-hot country).
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Module 4: our decisions vs AI scaffolding}
+  % Speaker: check this slide against PROMPT_LOG.md before the defense.
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Team decisions}
+        \begin{itemize}
+          \item show a rank and a priority, not a class
+          \item keep the Streamlit app (no second model to maintain)
+          \item market data as context, at the country level
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Written with AI, then checked}
+        \begin{itemize}
+          \item app code, tested with \texttt{AppTest}
+          \item \textbf{flaw caught:} the first market analysis mixed arabica and robusta on both sides of the join
+                (flaw 3)
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+% Shared closing (~45 s)
+% =====================================================================
+
+\section{Conclusion}
+
+\begin{frame}{What we learned}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item Production data predicts the class only partly: \textbf{0.53 $\pm$ 0.05} macro F1, +0.10 over the baseline
+              (significant).
+        \item The limit is the data, not the algorithm: 17 models plateau at 0.52--0.54.
+        \item Value for a company: the \textbf{tasting order}, not the predicted class.
+        \item Main risks: new years (0.39), CQI selection bias, country average instead of farm work.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{AI governance}
+        4 constrained prompts, 4 flaws caught in AI outputs (one per student), each with root cause and verified fix.
+        The AI accelerated the code; the protocol choices and the checks were ours.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[standout]
+  Thank you\\[6pt]
+  {\normalsize Questions?}
+\end{frame}
+
+% =====================================================================
+% Backup slides for the what-if questions
+% =====================================================================
+
+\appendix
+
+\begin{frame}{Backup: what if the data shifts?}
+  \small
+  \begin{itemize}
+    \item \textbf{New years (covariate shift):} temporal test 0.39; the class mix changes (87\,\% \cls{Specialty} in 2016--2018)
+          and the \texttt{color} shortcut disappears. Fix: retrain on recent lots, monitor the share of ``taste first'' lots
+          that are really \cls{Exemplary}.
+    \item \textbf{New country or variety:} falls into the ``infrequent'' column of the encoder; the model judges altitude,
+          defects and processing only (44 rare-origin lots: error 0.34, 95\,\% CI [0.20, 0.48], vs 0.32).
+    \item \textbf{Outlier: altitude in feet below 2800} (e.g.\ 800\,m written 2625): not caught by our rule, read as a high
+          altitude $\rightarrow$ pushed towards \cls{Exemplary}. The app shows ignored or suspicious values.
+    \item \textbf{Robusta lot:} other cupping form; the app refuses it.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: statistical concepts}
+  \small
+  \begin{itemize}
+    \item \textbf{p-value:} probability of a difference at least this large if the two models were equally good. Here
+          $2.5\cdot10^{-4}$ with the corrected test.
+    \item \textbf{Why corrected?} CV folds share training data, so the 50 differences are correlated; the naive t-test
+          underestimates the variance ($p \approx 10^{-19}$).
+    \item \textbf{If normality is rejected:} Wilcoxon signed-rank test on the 10 repetition means (no normality,
+          approximate because repetitions share data).
+    \item \textbf{CV leakage:} fitting the scaler, imputer, encoder or SMOTE on all the data before the split lets the
+          validation fold influence the training; all these steps are inside the pipeline.
+    \item \textbf{Bootstrap CI of the test score:} 2000 resamples of the test lots; assumes independent lots (not fully
+          true: lots of the same producer), so the interval is a bit too narrow.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: precision--recall trade-off for \cls{Commercial}}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \includegraphics[width=\linewidth]{figures/commercial_pr.pdf}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \begin{itemize}
+        \item Default rule: forest recall 0.62, precision 0.35; baseline 0.59 and 0.26 (out of fold).
+        \item To catch 76\,\% of the bad lots: threshold about 0.27, precision 0.23 for both models.
+        \item The threshold is chosen from the buyer's costs on the training data, never on the test set.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Backup: which features matter?}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \includegraphics[width=\linewidth]{figures/permutation_importance.pdf}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \small
+      \begin{itemize}
+        \item Permutation importance on the validation folds (drop of macro F1 when a feature is shuffled).
+        \item Country (0.029) and altitude (0.028) first, but their standard deviations are as large as the means.
+        \item Years and moisture: no effect.
+        \item Out-of-fold gain of the forest comes mostly from \cls{Specialty} (F1 0.62 $\rightarrow$ 0.78): far fewer false alarms.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}
