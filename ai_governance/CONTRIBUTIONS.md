@@ -25,22 +25,3 @@ appendix (S0), slides.
 | Azel Ouabdesselam | 1 (entry 1) | 1 (flaw 1) |
 | Thomas Pautras | 1 (entry 3) | 1 (flaw 3) |
 | Vladimir Varenne-Welnovski | TODO (entry 4, task described in `PROMPT_LOG.md`) | 1 (flaw 4: verification and write-up; found by Arthur) — verification to rerun |
-
-## Work done so far (from git history)
-
-| Date | Author (git) | Work |
-|---|---|---|
-| 2026-11-20 | Azelout | Repository file tree, README, `.gitignore` |
-| 2026-11-20 | ArthurBELLOC | venv, `requirements.txt`, dataset import |
-| 2026-11-20 | Azelout | Week 2 notebook (EDA, cleaning, preprocessing, baselines) |
-| 2026-11-20 | ArthurBELLOC | Report `.tex` file (topic, dataset sections) |
-| 2026-11-25 | LainD | "minor work changes": `force_download=True` added to the `kagglehub` download (this later emptied `dataset/external/`, fixed on 2026-12-09), `seaborn` pinned in `requirements.txt`, week 2 notebook re-run |
-| 2026-11-27 | Azelout | Datasets committed, NeurIPS 2026 report template |
-| 2026-11-27 | Azel Ouabdesselam | Report Step 3 (ML problem definition), governance files |
-| 2026-11-27 | Azelout | Week 3: `Experiments.ipynb` (17 models, nested CV, significance test, final model, test set), report section 4, cross-validated `Commercial` recall in the baseline |
-| 2026-12-06 | LainD | Week 4: `Final_Analysis.ipynb` (error analysis, calibration, decision threshold, business view, robustness checks), robusta lots found (`dataset/external/robusta_data_cleaned.csv`), demo app `app/app.py`, `scripts/audit_checks.py`, report skeleton (`rapport_human.tex`, `neurips_2026_human.tex`) and writing notes, flaw 2 |
-| 2026-12-09 | TPautras | Second dataset: market context (`Market_Context.ipynb`, FAOSTAT + USDA extracts), pre-submission audit and fixes, `CLAUDE.md` update |
-| 2026-12-09 | LainD | Robusta lots removed everywhere and all notebooks rerun, app turned into a screening tool, report numbers updated, governance entries (entry 2, flaw 4 draft, module split) |
-
-Git usernames: `Azelout` and `Azel` = Azel Ouabdesselam; `ArthurBELLOC` and `LainD` = Arthur Belloc;
-`TPautras` and `Thomas Pautras` = Thomas Pautras. Vladimir Varenne-Welnovski has no commit yet.

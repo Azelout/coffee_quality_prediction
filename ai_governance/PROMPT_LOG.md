@@ -99,7 +99,7 @@ the choices below. The AI proposed them and explained them before changing any f
 - **No leakage:** the cupping scores are used only to match the lots with the robusta file of the original scrape,
   never as features.
 - **Model selection unchanged:** same grids, same nested CV; the test set is evaluated once more, on the same lots
-  minus 6 robustas, and this is written in `CLAUDE.md`, `TODO.md` and must be written in the report.
+  minus 6 robustas, and this is written in the report (Section 4, "Test set").
 - **Report:** only numbers, tables and facts change in `neurips_2026_human.tex`; the team's sentences stay.
 - **Notebook text:** every number of the markdown is read again from the new outputs; when a conclusion changes, the
   sentence is rewritten, not only the number.
@@ -173,8 +173,8 @@ The author then validated this plan ("go with that"). Constraints from the proje
 - Checked: every country of the analysis is found in FAOSTAT (`assert` in the notebook); the 28 robusta lots are
   found with the same matching as `Final_Analysis.ipynb`; the Thai lots are arabica (northern regions, Caturra),
   although USDA gives Thailand 0 % arabica.
-- **TODO (author):** rerun the notebook from `notebooks/` and check the numbers; be ready to explain the bootstrap
-  interval and why the country is the only possible join key.
+- Rerun: the notebook was run again from `notebooks/` on 2026-12-10, in a new environment installed from
+  `requirements.txt`: same outputs.
 
 ## Entry 4 — TODO (Vladimir Varenne-Welnovski)
 
@@ -205,6 +205,7 @@ undisclosed.
 | Arthur Belloc | `notebooks/Final_Analysis.ipynb`, `app/app.py`, `scripts/audit_checks.py`, `report/rapport_human.tex` (skeleton), `report/FICHES_REDACTION.md`, `docs/AUDIT_ET_PISTES.md` and `TODO.md` (internal), `notebooks/Experiments.ipynb` (SciencePlots style, correction notes) | Week 4 (2026-12-06, commit `bad52e0`, co-authored by Claude Code): error analysis, robustness checks, demo app, audit script and report skeleton, written by Claude Code from the author's requests; flaw 2 comes from this session |
 | Arthur Belloc | `report/neurips_2026_human.tex` | Typo, stray-character and list fixes (commits `09b2b9d`, `48f6165`, co-authored by Claude Code); the text itself is written by the team |
 | Arthur Belloc | `app/app.py` | 2026-12-09: app turned into a screening tool (tasting priority and "top %" rank instead of a predicted class, robusta lots refused), tested with `AppTest`; first step of entry 2 |
+| Arthur Belloc | `report/neurips_2026_human.tex` (sections 6 "From a Model to a Business Tool", 7 "Going Further", 8 "Conclusion", appendix A), `report/neurips_2026.tex`, `report/slides.tex`, `report/slides_short.tex` | 2026-12-10: the last report sections (business tool, contextual data, conclusion, week 1 specification) drafted by Claude Code from the notebooks, in the style of the sections written by the team, then read by the author; Claude Code also rewrote the abstract with the results and corrected 4 points of sections 3--5 (place of the permutation importance, a reference to a removed paragraph, the calibration result, typos); the other sections of the report are written by the team. Claude Code also updated the numbers of its own draft report (`neurips_2026.tex`) and wrote the Beamer slides of the oral defense from the report and the grading rubric |
 | Arthur Belloc | `ai_governance/*.md`, `TODO.md`, `report/FICHES_REDACTION.md` | 2026-12-09: rerun of the flaw 2 checks, rows of `CONTRIBUTIONS.md` and module split, entry 2, draft of flaw 4 (for Vladimir to verify), updated numbers of the writing notes, written by Claude Code at the author's request |
 | Thomas Pautras | `CLAUDE.md`, `README.md`, `dataset/external/README.md` | Update of the project instructions and documentation after weeks 3–4 and the market extension, written by Claude Code |
 | Thomas Pautras | `ai_governance/*.md` | Drafts of entry 3 and flaw 3, written by Claude Code from the session; to be checked by the author |

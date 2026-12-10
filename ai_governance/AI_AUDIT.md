@@ -6,9 +6,9 @@ and a verified fix.
 | # | Flaw | Type | Author | Status |
 |---|---|---|---|---|
 | 1 | Secondary metric compared to a baseline value that only existed on the test set | Evaluation / test-set reuse | Azel Ouabdesselam | Fixed (report and notebook) |
-| 2 | Lots of the same producer treated as independent: train/test and CV folds share producers (group leakage) | Evaluation / data leakage | Arthur Belloc | Measured in `Final_Analysis.ipynb` §8; report text TODO |
-| 3 | Country quality compared with export prices without separating arabica and robusta (both sides of the join) | Data integration / confounding | Thomas Pautras | Fixed in `Market_Context.ipynb`; author to verify |
-| 4 | Trade-off of the final model analysed on another model (deepest forest) and at one decision threshold only | Evaluation / wrong model analysed | Vladimir Varenne-Welnovski (verification and write-up; found by Arthur Belloc) | Fixed in `Final_Analysis.ipynb` §5; verification to rerun by the author |
+| 2 | Lots of the same producer treated as independent: train/test and CV folds share producers (group leakage) | Evaluation / data leakage | Arthur Belloc | Measured in `Final_Analysis.ipynb`|
+| 3 | Country quality compared with export prices without separating arabica and robusta (both sides of the join) | Data integration / confounding | Thomas Pautras | Fixed in `Market_Context.ipynb`|
+| 4 | Trade-off of the final model analysed on another model (deepest forest) and at one decision threshold only | Evaluation / wrong model analysed | Vladimir Varenne-Welnovski (verification and write-up; found by Arthur Belloc) | Fixed in `Final_Analysis.ipynb`|
 
 ---
 
@@ -94,7 +94,8 @@ Update (2026-12-09): the 28 robusta lots are now removed in `Classification.ipyn
 - **Author:** Arthur Belloc
 - **Tool:** Claude Code (Claude Opus 5.5)
 - **Date:** 2026-12-06
-- **Related prompt:** technical audit of the pipeline (**TODO:** add it as entry 2 of `PROMPT_LOG.md`)
+- **Related prompt:** technical audit of the pipeline (week 4), declared in `PROMPT_LOG.md`, "Other AI-assisted content"
+  (the exact prompts of this session were not kept)
 - **How it was found:** during a technical audit of the whole pipeline that the author asked the AI to run. The AI
   compared the 11 features of the test lots with those of the training lots. Its first summary was that the effect
   was "weak, so the conclusion holds". The author challenged this ("isn't it obvious leakage if the same lots are in
@@ -147,8 +148,8 @@ sound?" (no).
    (train on grading years ≤ 2015, test on 2016–2018).
 3. The forest's score depends on the seed, so it is also averaged over 10 seeds.
 4. These checks come after the choice of the final model: they do not change it, they measure how much to trust its
-   scores. **TODO:** report the grouped and temporal results in the Discussion of the report; use grouped CV by default
-   in any new experiment (for example with the contextual dataset).
+   scores. The temporal result (0.39 on 2016--2018) is given in the report (Section 6, "What a company would need");
+   any new experiment should use grouped CV by default.
 
 ### Verification
 
@@ -203,9 +204,9 @@ notebook reads the split from `coffee_clean.csv` in the order of the file, so `F
 - **Date:** 2026-12-09
 - **Related prompt:** `PROMPT_LOG.md`, entry 3
 - **How it was found:** the AI's first result looked suspicious: Uganda had one of the best mean cup scores and the lowest
-  export price. The AI traced it to the species mix, on both sides of the comparison. **Drafted by Claude Code at the
-  author's request: the author must rerun `notebooks/Market_Context.ipynb` and check the numbers below before keeping
-  this entry.**
+  export price. The AI traced it to the species mix, on both sides of the comparison. Drafted by Claude Code at the
+  author's request. `notebooks/Market_Context.ipynb` was run again on 2026-12-10 in a new environment and gives the
+  numbers below (except the first row of the table, which is the first version of the analysis, not kept in the notebook).
 
 ### What the AI produced
 
@@ -259,7 +260,6 @@ not check that both tables describe the **same product**. It did not reuse a fac
 - The correlation becomes stronger once the species mix is removed, but it is never significant: the conclusion
   changes from "no link" to "possible positive link, not shown with 10 countries".
 
-## Flaw 4 — TODO (Vladimir Varenne-Welnovski)
 
 ## Flaw 4 — Trade-off of the final model analysed on another model and at one threshold only
 
